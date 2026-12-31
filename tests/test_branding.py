@@ -20,15 +20,21 @@ def run():
     root = Path(__file__).resolve().parents[1]
     sys.path.insert(0, str(root / "src"))
     from types import SimpleNamespace
-    from PIL import Image
+    import struct
     from PySide6.QtWidgets import QApplication, QDialog, QMainWindow, QMessageBox, QMenu, QMessageBox
 
     from adware_scanner.gui import branding
     from adware_scanner.gui.progress_panel import StartupProgress
     from adware_scanner.gui.styles import stylesheet
 
-    with Image.open(root / "data" / "GeekSquad.ico") as icon:
-        assert (16, 16) in icon.info["sizes"] and (256, 256) in icon.info["sizes"]
+    data = (root / "data" / "GeekSquad.ico").read_bytes()
+    reserved, kind, count = struct.unpack_from("<HHH", data, 0)
+    assert reserved == 0 and kind == 1
+    sizes = set()
+    for i in range(count):
+        width, height = struct.unpack_from("<BB", data, 6 + 16 * i)
+        sizes.add((width or 256, height or 256))
+    assert (16, 16) in sizes and (256, 256) in sizes
 
     app = QApplication([])
     branding.install_branding(app)
