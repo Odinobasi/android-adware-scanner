@@ -21,7 +21,7 @@ def run():
     sys.path.insert(0, str(root / "src"))
     from types import SimpleNamespace
     from PIL import Image
-    from PySide6.QtWidgets import QApplication, QDialog, QMainWindow, QMessageBox, QMessageBox
+    from PySide6.QtWidgets import QApplication, QDialog, QMainWindow, QMessageBox, QMenu, QMessageBox
 
     from adware_scanner.gui import branding
     from adware_scanner.gui.progress_panel import StartupProgress
