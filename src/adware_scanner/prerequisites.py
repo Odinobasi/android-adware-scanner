@@ -411,9 +411,10 @@ def install_missing_drivers(report: PrerequisiteReport, progress=None) -> list[s
 
 def relaunch_self(extra_args: list[str] | None = None) -> None:
     extra_args = extra_args or []
-    if getattr(__import__("sys"), "frozen", False):
-        exe = __import__("sys").executable
-        subprocess.Popen([exe, *extra_args], cwd=str(Path(exe).resolve().parent))
+    if getattr(__import__("sys"), "frozen", False) or os.environ.get("NUITKA_ONEFILE_PARENT"):
+        from .relaunch import original_executable, schedule_restart
+
+        schedule_restart(original_executable(), None, extra_args)
     else:
         import sys
 

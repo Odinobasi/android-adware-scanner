@@ -49,7 +49,8 @@ from ..removal import (
 )
 from ..report import build_session, save_report
 from ..scanner import scan_device
-from ..updater import apply_windows_update, check_for_update
+from ..updater import apply_windows_update, check_for_update, is_newer
+from ..relaunch import self_update_disabled
 from ..version import APP_NAME, VERSION
 from .prereq_dialog import PrerequisiteDialog
 from .progress_panel import ProgressPanel, is_busy, run_background
@@ -583,6 +584,10 @@ class MainWindow(QMainWindow):
 
     def _check_updates(self, silent: bool) -> bool:
         """Install a newer version automatically and reopen. Returns True when an update restart started."""
+        if self.launched_from_toolkit or self_update_disabled():
+            tracker.update("Continuing with the current version", 55, 55, 1, 1)
+            self.statusBar().showMessage("The Toolkit checks for updates to this program when it opens it.")
+            return False
         tracker.update("Checking the online update server for updates…", 20, 25)
         if self._update_started or "--updated" in __import__("sys").argv:
             tracker.update("Continuing with the current version", 55, 55, 1, 1)
@@ -593,7 +598,7 @@ class MainWindow(QMainWindow):
             logging.info("Update check skipped: %s", exc)
             tracker.update("Update check skipped", 55, 55, 1, 1)
             return False
-        if not info.newer:
+        if not info.newer or not is_newer(info.latest, VERSION):
             tracker.update("Program is up to date", 55, 55, 1, 1)
             if not silent:
                 QMessageBox.information(self, "Updates", f"This program is up to date (version {VERSION}).")
@@ -601,7 +606,7 @@ class MainWindow(QMainWindow):
         self.statusBar().showMessage(f"Installing version {info.latest} from the online update server...")
         tracker.begin("Updating", f"Downloading version {info.latest} from the online update server…")
         try:
-            self._bg(lambda: apply_windows_update(info.download_url))
+            self._bg(lambda: apply_windows_update(info.download_url, info))
         except Exception as exc:  # noqa: BLE001
             logging.warning("Automatic update failed: %s", exc)
             tracker.begin("Continuing", "Update could not be installed. Continuing with this version.")

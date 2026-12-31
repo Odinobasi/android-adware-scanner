@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
+import re
 import os
 import subprocess
 import sys
@@ -13,6 +15,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .paths import app_dir, is_frozen
+from .relaunch import original_executable, schedule_restart, self_update_disabled
 from .version import (
     EXE_ASSET_NAME,
     GITHUB_RELEASES_API,
@@ -28,20 +31,31 @@ class UpdateInfo:
     download_url: str = ""
     notes: str = ""
     html_url: str = ""
+    digest: str = ""
+    size: int = 0
+
+
+_VERSION_PATTERN = re.compile(r"[vV]?\s*(\d+(?:\.\d+)*)")
+
+
+def _valid_version(value: str) -> bool:
+    return bool(_VERSION_PATTERN.fullmatch((value or "").strip()))
 
 
 def parse_version(value: str) -> tuple[int, ...]:
-    text = (value or "").strip().lstrip("vV")
-    parts: list[int] = []
-    for chunk in text.split("."):
-        digits = "".join(ch for ch in chunk if ch.isdigit())
-        parts.append(int(digits) if digits else 0)
+    match = _VERSION_PATTERN.fullmatch((value or "").strip())
+    parts = [int(ch) for ch in match.group(1).split(".")] if match else []
     while len(parts) < 3:
         parts.append(0)
-    return tuple(parts[:4])
+    while len(parts) > 3 and parts[-1] == 0:
+        parts.pop()
+    return tuple(parts)
 
 
 def is_newer(latest: str, current: str = VERSION) -> bool:
+    """Only a valid, strictly higher version is an update."""
+    if not _valid_version(latest) or not _valid_version(current):
+        return False
     return parse_version(latest) > parse_version(current)
 
 
@@ -66,7 +80,7 @@ def find_latest_v_release(timeout: float = 12.0) -> dict | None:
         tag = str(item.get("tag_name") or "")
         if item.get("draft") or item.get("prerelease"):
             continue
-        if tag.startswith("v") or tag[:1].isdigit():
+        if _valid_version(tag):
             candidates.append(item)
     if not candidates:
         return None
@@ -81,21 +95,27 @@ def check_for_update(timeout: float = 12.0) -> UpdateInfo:
         return UpdateInfo(current=VERSION, latest=VERSION, newer=False, notes=str(exc))
     if not release:
         return UpdateInfo(current=VERSION, latest=VERSION, newer=False, notes="No v* release found.")
-    tag = str(release.get("tag_name") or VERSION)
+    tag = str(release.get("tag_name") or VERSION).strip()
     download = ""
+    selected = None
     for asset in release.get("assets") or []:
         name = str(asset.get("name") or "")
         if name == EXE_ASSET_NAME or name.lower().endswith(".exe"):
-            download = str(asset.get("browser_download_url") or "")
+            if selected is None or name == EXE_ASSET_NAME:
+                selected = asset
             if name == EXE_ASSET_NAME:
                 break
+    if selected:
+        download = str(selected.get("browser_download_url") or "")
     return UpdateInfo(
         current=VERSION,
-        latest=tag.lstrip("vV"),
+        latest=tag.lstrip("vV").strip(),
         newer=is_newer(tag, VERSION),
         download_url=download,
         notes=str(release.get("body") or ""),
         html_url=str(release.get("html_url") or ""),
+        digest=str((selected or {}).get("digest") or ""),
+        size=int((selected or {}).get("size") or 0),
     )
 
 
@@ -121,49 +141,47 @@ def download_file(url: str, dest: Path, timeout: float = 60.0) -> None:
     tracker.update("Preparing to install the update and reopen…", 90, 100)
 
 
-def apply_windows_update(download_url: str) -> str:
-    """Download the new exe next to the current one and relaunch via a helper script."""
+def apply_windows_update(download_url: str, info: UpdateInfo | None = None) -> str:
+    """Download the new exe next to the current one and relaunch via a detached helper."""
+    if self_update_disabled():
+        raise RuntimeError("The Toolkit manages updates for this copy of the scanner.")
+    if info is not None and not is_newer(info.latest, VERSION):
+        raise RuntimeError("This program is already up to date.")
     if not download_url:
         raise RuntimeError("The latest release does not include a portable exe asset.")
     if os.name != "nt" or not is_frozen():
         raise RuntimeError("Self-update is only available in the portable Windows exe.")
-    current = Path(sys.executable).resolve()
+    current = original_executable()
     new_path = current.with_suffix(".exe.new")
-    download_file(download_url, new_path)
-    helper = current.parent / "adware_scanner_update.bat"
-    helper.write_text(
-        "\r\n".join(
-            [
-                "@echo off",
-                "setlocal",
-                f'set "TARGET={current}"',
-                f'set "NEWFILE={new_path}"',
-                "timeout /t 2 /nobreak >nul",
-                ":retry",
-                "del /f /q \"%TARGET%\" >nul 2>&1",
-                "if exist \"%TARGET%\" (",
-                "  timeout /t 1 /nobreak >nul",
-                "  goto retry",
-                ")",
-                "move /y \"%NEWFILE%\" \"%TARGET%\" >nul",
-                "start \"\" \"%TARGET%\" --updated\"",
-                "del /f /q \"%~f0\" >nul 2>&1",
-                "",
-            ]
-        ),
-        encoding="utf-8",
-    )
-    subprocess.Popen(
-        ["cmd.exe", "/c", str(helper)],
-        cwd=str(current.parent),
-        close_fds=True,
-        creationflags=subprocess.CREATE_NO_WINDOW if hasattr(subprocess, "CREATE_NO_WINDOW") else 0,
-    )
+    try:
+        download_file(download_url, new_path)
+        hasher = hashlib.sha256()
+        with new_path.open("rb") as f:
+            if f.read(2) != b"MZ":
+                raise RuntimeError("The downloaded update is not a valid program.")
+            f.seek(0)
+            for chunk in iter(lambda: f.read(1024 * 1024), b""):
+                hasher.update(chunk)
+        if info is not None:
+            if info.size and new_path.stat().st_size != info.size:
+                raise RuntimeError("The downloaded update is incomplete.")
+            if re.fullmatch(r"sha256:[0-9a-fA-F]{64}", info.digest or ""):
+                if hasher.hexdigest().lower() != info.digest.split(":", 1)[1].lower():
+                    raise RuntimeError("The downloaded update did not pass verification.")
+        schedule_restart(current, new_path, ["--updated"])
+    except Exception:
+        try:
+            new_path.unlink(missing_ok=True)
+        except OSError:
+            pass
+        raise
     return str(new_path)
 
 
 def maybe_update(auto_apply: bool = False) -> UpdateInfo:
+    if self_update_disabled():
+        return UpdateInfo(current=VERSION, latest=VERSION, newer=False)
     info = check_for_update()
-    if info.newer and auto_apply and info.download_url and os.name == "nt" and is_frozen():
-        apply_windows_update(info.download_url)
+    if info.newer and is_newer(info.latest, VERSION) and auto_apply and info.download_url and os.name == "nt" and is_frozen():
+        apply_windows_update(info.download_url, info)
     return info

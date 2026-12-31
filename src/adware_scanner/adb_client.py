@@ -26,6 +26,10 @@ class AdbClient:
 
     def _env(self) -> dict[str, str]:
         env = os.environ.copy()
+        for key in list(env):
+            upper = key.upper()
+            if upper.startswith("_PYI_") or upper.startswith("NUITKA_ONEFILE"):
+                del env[key]
         tools = str(platform_tools_dir())
         env["PATH"] = tools + os.pathsep + env.get("PATH", "")
         # Keep ADB from inheriting a surprising cwd; Windows USB stack is fine.

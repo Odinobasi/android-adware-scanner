@@ -22,6 +22,7 @@ if str(ROOT) not in sys.path:
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Portable Android adware scanner")
     parser.add_argument("--launched-from-toolkit", action="store_true", help="Mark that a toolkit launcher started this program")
+    parser.add_argument("--no-self-update", action="store_true", help="Do not update this program; the Toolkit manages its updates")
     parser.add_argument("--demo", action="store_true", help="Show a sample scan without a phone")
     parser.add_argument("--skip-prereq", action="store_true", help="Skip the launch-time driver check")
     parser.add_argument("--version", action="store_true", help="Print version and exit")
@@ -32,12 +33,36 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
+import threading
+
+_cleanup_lock = threading.Lock()
+_cleanup_done = False
+
+
 def stop_adb_server() -> None:
+    """Finish ADB cleanup once, before the one-file process and its extraction folder go away."""
+    global _cleanup_done
+    with _cleanup_lock:
+        if _cleanup_done:
+            return
+        _cleanup_done = True
+        # Leave the extraction folder so neither this process nor a helper holds it open.
+        try:
+            from adware_scanner.relaunch import original_executable
+            if getattr(sys, "frozen", False):
+                os.chdir(original_executable().parent)
+        except Exception:  # noqa: BLE001
+            pass
+        _stop_adb_server()
+
+
+def _stop_adb_server() -> None:
     """Stop the ADB server started from the bundled tools so it cannot keep the temporary program folder locked."""
     try:
         import subprocess
 
-        from adware_scanner.paths import adb_executable, platform_tools_dir
+        from adware_scanner.paths import adb_executable
+        from adware_scanner.relaunch import clean_environment
 
         adb = adb_executable()
         if not adb.is_absolute() or not adb.exists():
@@ -46,7 +71,8 @@ def stop_adb_server() -> None:
             [str(adb), "kill-server"],
             capture_output=True,
             timeout=10,
-            cwd=str(platform_tools_dir()) if platform_tools_dir().exists() else None,
+            cwd=str(adb.parent),
+            env=clean_environment(),
             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0) if os.name == "nt" else 0,
         )
     except Exception:  # noqa: BLE001
@@ -63,13 +89,16 @@ def stop_adb_server() -> None:
                     "$_.ExecutablePath.StartsWith($env:AAS_BUNDLE, [StringComparison]::OrdinalIgnoreCase) } | "
                     "ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }"
                 )
-                env = os.environ.copy()
+                from adware_scanner.relaunch import clean_environment
+
+                env = clean_environment()
                 env["AAS_BUNDLE"] = str(bundle)
                 subprocess.run(
-                    ["powershell", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", script],
+                    [str(Path(os.environ.get("SystemRoot") or os.environ.get("SYSTEMROOT") or r"C:\Windows") / "System32" / "WindowsPowerShell" / "v1.0" / "powershell.exe"), "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", script],
                     capture_output=True,
                     timeout=15,
                     env=env,
+                    cwd=os.environ.get("SystemRoot") or os.environ.get("SYSTEMROOT") or None,
                     creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
                 )
         except Exception:  # noqa: BLE001
@@ -97,6 +126,13 @@ def _show_error(message: str) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
+    from adware_scanner.relaunch import NO_SELF_UPDATE_ENV, set_launch_args
+
+    if os.environ.get(NO_SELF_UPDATE_ENV, "").strip().lower() in {"1", "true", "yes"}:
+        args.no_self_update = True
+    if args.launched_from_toolkit or args.no_self_update:
+        args.no_self_update = True
+    set_launch_args(args)
     # Never depend on the caller's working directory.
     try:
         os.chdir(Path(sys.executable).resolve().parent if getattr(sys, "frozen", False) else ROOT)
