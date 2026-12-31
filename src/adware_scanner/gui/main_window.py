@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import threading
 import os
 import webbrowser
 from pathlib import Path
@@ -10,6 +11,7 @@ from pathlib import Path
 from PySide6.QtCore import Qt, QThread, QTimer, QUrl, Signal
 from PySide6.QtGui import QAction, QDesktopServices, QColor
 from PySide6.QtWidgets import (
+    QApplication,
     QAbstractItemView,
     QCheckBox,
     QComboBox,
@@ -50,6 +52,9 @@ from ..scanner import scan_device
 from ..updater import apply_windows_update, check_for_update
 from ..version import APP_NAME, VERSION
 from .prereq_dialog import PrerequisiteDialog
+from .progress_panel import ProgressPanel, is_busy, run_background
+from .window_fit import fit_to_work_area
+from ..progress import clean, tracker
 
 RISK_COLORS = {
     "High": QColor("#9b1c1c"),
@@ -64,15 +69,17 @@ class ScanWorker(QThread):
     finished_ok = Signal(object)
     failed = Signal(str)
 
-    def __init__(self, adb: AdbClient, lists: PackageLists, serial: str | None):
+    def __init__(self, adb: AdbClient, lists: PackageLists, serial: str | None, lock=None):
         super().__init__()
         self.adb = adb
         self.lists = lists
         self.serial = serial
+        self.lock = lock or threading.RLock()
 
     def run(self) -> None:
         try:
-            result = scan_device(self.adb, self.lists, serial=self.serial, progress=self.progress.emit)
+            with self.lock:
+                result = scan_device(self.adb, self.lists, serial=self.serial, progress=self.progress.emit)
             self.finished_ok.emit(result)
         except Exception as exc:  # noqa: BLE001
             self.failed.emit(str(exc))
@@ -120,6 +127,8 @@ class DetailsDialog(QDialog):
 
 
 class MainWindow(QMainWindow):
+    poll_ready = Signal(object)
+
     def __init__(self, demo: bool = False, launched_from_toolkit: bool = False):
         super().__init__()
         self.demo = demo
@@ -137,6 +146,11 @@ class MainWindow(QMainWindow):
         self.resize(1180, 760)
         self.setMinimumSize(760, 480)
         self._update_started = False
+        self._scanning = False
+        self._closed = False
+        self._polling = False
+        self._poll_generation = 0
+        self._adb_lock = threading.RLock()
 
         root = QWidget()
         self.setCentralWidget(root)
@@ -188,6 +202,8 @@ class MainWindow(QMainWindow):
         self.stack.addWidget(self.results_page)
         body_layout.addWidget(self.stack, 1)
         layout.addWidget(body, 1)
+        self.progress_panel = ProgressPanel()
+        layout.addWidget(self.progress_panel)
 
         self.statusBar().showMessage("Ready")
         self.refresh_btn.clicked.connect(self.refresh_all)
@@ -197,10 +213,25 @@ class MainWindow(QMainWindow):
 
         self.poll_timer = QTimer(self)
         self.poll_timer.setInterval(2000)
-        self.poll_timer.timeout.connect(self.poll_devices)
+        self.poll_timer.timeout.connect(self._periodic_poll)
+        self.poll_ready.connect(self._async_poll_ready)
         self.poll_timer.start()
 
         QTimer.singleShot(200, self._startup)
+
+    def _bg(self, func, start: float | None = None, end: float | None = None):
+        def work():
+            if start is None:
+                return func()
+            with tracker.scope(start, end if end is not None else start):
+                return func()
+        return run_background(work, owner=self)
+
+    def _locked(self, func):
+        def work():
+            with self._adb_lock:
+                return func()
+        return work
 
     def _build_checklist_page(self) -> QWidget:
         page = QWidget()
@@ -330,27 +361,43 @@ class MainWindow(QMainWindow):
         self.end_btn.clicked.connect(self.end_session)
         return page
 
+    def _refresh_lists(self, start: float, end: float):
+        tracker.update("Refreshing the adware lists from the online update server…", start, start)
+        return self._bg(self.lists.refresh_from_github, start, end)
+
     def _startup(self) -> None:
+        if self._closed:
+            return
+        tracker.begin("Starting", "Starting Android Adware Scanner…")
         try:
-            self.lists.refresh_from_github()
+            try:
+                self._refresh_lists(0, 20)
+            except Exception as exc:  # noqa: BLE001
+                logging.info("List refresh skipped: %s", exc)
+            if self._check_updates(silent=True):
+                return
+            if self.demo:
+                self._show_demo()
+                return
+            tracker.update("Starting ADB and looking for a phone…", 55, 55)
+            self._poll(55, 100)
+            ready = [d for d in self.devices if d.state == "device"]
+            if ready:
+                self.stack.setCurrentWidget(self.results_page)
+                tracker.finish("Phone connected")
+                if self.auto_scan_box.isChecked():
+                    self.start_scan()
+            else:
+                self.stack.setCurrentWidget(self.checklist_page)
+                if not self.devices:
+                    self.device_status.setText("No phone connected. Connect a phone with a data USB cable when you are ready.")
+                    self.statusBar().showMessage("No phone connected")
+                    tracker.finish("No phone connected. Connect a phone when you are ready.")
+                else:
+                    tracker.finish("Waiting for the phone to be ready: " + connection_message(self.devices))
         except Exception as exc:  # noqa: BLE001
-            logging.info("List refresh skipped: %s", exc)
-        if self._check_updates(silent=True):
-            return
-        if self.demo:
-            self._show_demo()
-            return
-        self.poll_devices()
-        ready = [d for d in self.devices if d.state == "device"]
-        if ready:
-            self.stack.setCurrentWidget(self.results_page)
-            if self.auto_scan_box.isChecked():
-                self.start_scan()
-        else:
-            self.stack.setCurrentWidget(self.checklist_page)
-            if not self.devices:
-                self.device_status.setText("No phone connected. Connect a phone with a data USB cable when you are ready.")
-                self.statusBar().showMessage("No phone connected")
+            logging.exception("Startup failed")
+            tracker.finish(f"Startup did not finish: {exc}", success=False)
 
     def _update_brand_notes(self, brand: str) -> None:
         notes = BRAND_PATHS.get(brand, [])
@@ -360,15 +407,84 @@ class MainWindow(QMainWindow):
         data = self.device_combo.currentData()
         return str(data) if data else None
 
+    def _collect_devices(self, current: str | None) -> dict:
+        with self._adb_lock:
+            error = ""
+            try:
+                devices = list_devices(self.adb)
+            except Exception as exc:  # noqa: BLE001 - a missing phone or ADB problem must not crash the window
+                error = str(exc)
+                devices = []
+            serial = current if current and any(d.serial == current for d in devices) else None
+            if serial is None and devices:
+                serial = devices[0].serial
+            chosen = next((d for d in devices if d.serial == serial), None)
+            if chosen and chosen.state == "device":
+                try:
+                    enrich_device(self.adb, chosen)
+                except Exception as exc:  # noqa: BLE001
+                    logging.info("Could not read phone information: %s", exc)
+            return {"devices": devices, "error": error, "serial": serial}
+
     def poll_devices(self) -> None:
-        if self.demo:
+        if self.demo or self._closed or self._scanning or is_busy():
             return
-        try:
-            self.devices = list_devices(self.adb)
-        except Exception as exc:  # noqa: BLE001 - a missing phone or ADB problem must not crash the window
-            self.device_status.setText(f"No phone connected. {exc}")
-            self.devices = []
+        tracker.begin("Checking phone connection", "Starting ADB and looking for a phone…")
+        self._poll(0, 100)
+        if not self._scanning:
+            if self.devices:
+                chosen = next((d for d in self.devices if d.serial == self.selected_serial()), None)
+                if chosen and chosen.state == "device":
+                    tracker.finish("Phone connected")
+                else:
+                    tracker.finish("Waiting for the phone: " + connection_message(self.devices))
+            else:
+                tracker.finish("No phone connected")
+
+    def _poll(self, start: float, end: float) -> None:
+        self._poll_generation += 1
         current = self.selected_serial()
+        data = self._bg(lambda: self._collect_devices(current), start, end)
+        self._show_devices(data)
+
+    def _periodic_poll(self) -> None:
+        """Background connection check that leaves the controls and the last result alone."""
+        if self.demo or self._closed or self._scanning or self._polling or is_busy() or self._update_started:
+            return
+        if QApplication.activeModalWidget() is not None:
+            return
+        self._polling = True
+        generation = self._poll_generation
+        current = self.selected_serial()
+
+        def work() -> None:
+            data = {"devices": [], "error": "", "serial": current}
+            try:
+                with tracker.mute(True):
+                    data = self._collect_devices(current)
+            except Exception as exc:  # noqa: BLE001
+                data["error"] = str(exc)
+            data["generation"] = generation
+            try:
+                self.poll_ready.emit(data)
+            except RuntimeError:
+                pass
+
+        threading.Thread(target=work, name="phone-poll", daemon=True).start()
+
+    def _async_poll_ready(self, data) -> None:
+        self._polling = False
+        if self._closed or self._scanning or is_busy() or self._update_started:
+            return
+        if data.get("generation") != self._poll_generation:
+            return
+        self._show_devices(data)
+
+    def _show_devices(self, data: dict) -> None:
+        self.devices = data["devices"]
+        if data.get("error"):
+            self.device_status.setText(f"No phone connected. {data['error']}")
+        current = data.get("serial") or self.selected_serial()
         self.device_combo.blockSignals(True)
         self.device_combo.clear()
         if not self.devices:
@@ -387,14 +503,10 @@ class MainWindow(QMainWindow):
         serial = self.selected_serial()
         chosen = next((d for d in self.devices if d.serial == serial), None)
         if chosen and chosen.state == "device":
-            try:
-                chosen = enrich_device(self.adb, chosen)
-            except AdbError:
-                pass
             self.device_status.setText(
                 f"{chosen.manufacturer} {chosen.model}  ·  Android {chosen.android_version}  ·  serial {chosen.serial}"
             )
-        else:
+        elif not data.get("error"):
             self.device_status.setText(connection_message(self.devices))
 
         steps = evaluate_checklist(self.devices, serial)
@@ -403,45 +515,87 @@ class MainWindow(QMainWindow):
             label.setText(f"{mark}  {step.title}\n{step.detail}")
 
         authorized = bool(chosen and chosen.state == "device")
-        self.scan_btn.setEnabled(authorized)
+        self.scan_btn.setEnabled(authorized and not self._scanning)
         if authorized and self.stack.currentWidget() is self.checklist_page:
             if self.auto_scan_box.isChecked() and self.auto_scan_armed and chosen.serial != self._scanned_serial:
-                self.start_scan()
+                # Start after the current startup/refresh operation has finished its own progress.
+                if is_busy():
+                    return
+                self._pending_auto_scan = True
+                QTimer.singleShot(0, self._auto_scan)
+
+    def _auto_scan(self) -> None:
+        if not getattr(self, "_pending_auto_scan", False):
+            return
+        if self._closed or self._scanning:
+            self._pending_auto_scan = False
+            return
+        if is_busy():
+            QTimer.singleShot(100, self._auto_scan)
+            return
+        self._pending_auto_scan = False
+        serial = self.selected_serial()
+        chosen = next((d for d in self.devices if d.serial == serial), None)
+        if (
+            chosen and chosen.state == "device" and self.stack.currentWidget() is self.checklist_page
+            and self.auto_scan_box.isChecked() and self.auto_scan_armed and chosen.serial != self._scanned_serial
+        ):
+            self.start_scan()
 
     def _device_changed(self) -> None:
         self.poll_devices()
 
     def refresh_all(self) -> None:
+        if self._closed or self._scanning or is_busy():
+            return
         self.statusBar().showMessage("Refreshing lists and checking for updates…")
-        ok, message = self.lists.refresh_from_github()
+        tracker.begin("Refreshing", "Refreshing the adware lists…")
+        try:
+            ok, message = self._refresh_lists(0, 20)
+        except Exception as exc:  # noqa: BLE001
+            message = f"Could not refresh lists ({exc})."
+        message = clean(message)
         self.statusBar().showMessage(message)
-        self._check_updates(silent=False)
+        if self._check_updates(silent=False):
+            return
         if self.demo:
             self._show_demo()
             return
-        self.poll_devices()
+        tracker.update("Starting ADB and looking for a phone…", 55, 55)
+        self._poll(55, 100)
         chosen = next((d for d in self.devices if d.serial == self.selected_serial()), None)
         if chosen and chosen.state == "device" and self.stack.currentWidget() is self.results_page:
             self.start_scan()
+        elif self.devices:
+            tracker.finish("Refresh complete. " + connection_message(self.devices))
+        else:
+            tracker.finish("Refresh complete. No phone connected.")
 
     def _check_updates(self, silent: bool) -> bool:
         """Install a newer version automatically and reopen. Returns True when an update restart started."""
+        tracker.update("Checking the online update server for updates…", 20, 25)
         if self._update_started or "--updated" in __import__("sys").argv:
+            tracker.update("Continuing with the current version", 55, 55, 1, 1)
             return False
         try:
-            info = check_for_update()
+            info = self._bg(check_for_update)
         except Exception as exc:  # noqa: BLE001
             logging.info("Update check skipped: %s", exc)
+            tracker.update("Update check skipped", 55, 55, 1, 1)
             return False
         if not info.newer:
+            tracker.update("Program is up to date", 55, 55, 1, 1)
             if not silent:
                 QMessageBox.information(self, "Updates", f"This program is up to date (version {VERSION}).")
             return False
         self.statusBar().showMessage(f"Installing version {info.latest} from the online update server...")
+        tracker.begin("Updating", f"Downloading version {info.latest} from the online update server…")
         try:
-            apply_windows_update(info.download_url)
+            self._bg(lambda: apply_windows_update(info.download_url))
         except Exception as exc:  # noqa: BLE001
             logging.warning("Automatic update failed: %s", exc)
+            tracker.begin("Continuing", "Update could not be installed. Continuing with this version.")
+            tracker.update("Update could not be installed. Continuing with this version.", 55, 55, 1, 1)
             if not silent:
                 QMessageBox.warning(
                     self,
@@ -450,33 +604,50 @@ class MainWindow(QMainWindow):
                 )
             return False
         self._update_started = True
+        tracker.finish("Update downloaded. Closing and reopening the updated program…")
         self.close()
         return True
 
     def start_scan(self) -> None:
+        if self._closed or self._scanning or is_busy():
+            return
         if self.demo:
             self._show_demo()
             return
+        self._pending_auto_scan = False
         serial = self.selected_serial()
         chosen = next((d for d in self.devices if d.serial == serial), None)
         if not chosen or chosen.state != "device":
             QMessageBox.information(self, "Scan Phone", connection_message(self.devices))
             return
+        self._scanning = True
+        self._poll_generation += 1
         self.scan_btn.setEnabled(False)
+        self._set_scan_controls(False)
         self.statusBar().showMessage("Scanning phone…")
-        self.scan_worker = ScanWorker(self.adb, self.lists, serial)
-        self.scan_worker.progress.connect(self.statusBar().showMessage)
+        tracker.begin("Scanning phone", "Checking device connection…")
+        self.scan_worker = ScanWorker(self.adb, self.lists, serial, lock=self._adb_lock)
+        self.scan_worker.progress.connect(lambda message: self.statusBar().showMessage(clean(message)))
         self.scan_worker.finished_ok.connect(self._apply_scan)
         self.scan_worker.failed.connect(self._scan_failed)
         self.scan_worker.start()
 
+    def _set_scan_controls(self, enabled: bool) -> None:
+        for widget in (self.refresh_btn, self.prereq_btn, self.device_combo):
+            widget.setEnabled(enabled)
+
     def _scan_failed(self, message: str) -> None:
+        self._scanning = False
+        self._set_scan_controls(True)
         self.scan_btn.setEnabled(True)
         self.statusBar().showMessage("Scan failed")
+        message = clean(message)
+        tracker.finish(f"Scan failed: {message}", success=False)
         QMessageBox.warning(self, "Scan failed", message)
         self.stack.setCurrentWidget(self.checklist_page)
 
     def _show_demo(self) -> None:
+        tracker.begin("Demo scan", "Loading sample scan…")
         result = demo_scan(self.lists)
         self.device_combo.blockSignals(True)
         self.device_combo.clear()
@@ -484,7 +655,7 @@ class MainWindow(QMainWindow):
         self.device_combo.blockSignals(False)
         self.device_status.setText(
             f"{result.device.manufacturer} {result.device.model}  ·  "
-            f"Android {result.device.android_version}  ·  serial {result.device.serial}"
+            f"{'Android'} {result.device.android_version}  ·  serial {result.device.serial}"
         )
         self._apply_scan(result)
 
@@ -527,8 +698,12 @@ class MainWindow(QMainWindow):
             self.table.item(row, 0).setData(Qt.UserRole, app)
         if ranked:
             self.table.selectRow(0)
+        self._scanning = False
+        self._set_scan_controls(True)
         self.statusBar().showMessage("Scan complete")
         self.scan_btn.setEnabled(True)
+        tracker.begin("Displaying results") if not tracker.snapshot().active else None
+        tracker.finish(f"Scan complete — {len(ranked)}/{len(ranked)} packages scanned")
 
     def _selected_apps(self, checked_only: bool = False) -> list[ScoredApp]:
         apps: list[ScoredApp] = []
@@ -572,6 +747,8 @@ class MainWindow(QMainWindow):
         DetailsDialog(apps[0], self).exec()
 
     def remove_selected(self) -> None:
+        if self._scanning or is_busy():
+            return
         apps = self._selected_apps(checked_only=True)
         if not apps:
             QMessageBox.information(self, "Remove", "Check one or more apps first.")
@@ -595,12 +772,11 @@ class MainWindow(QMainWindow):
             return
         lines = []
         failed = []
-        for app in apps:
-            result = uninstall_package(self.adb, app.record.package)
-            self.removals.append(result)
+        results = self._run_app_actions(apps, "Removing", lambda app: uninstall_package(self.adb, app.record.package))
+        for result in results:
             lines.append(f"{'OK' if result.success else 'FAILED'}: {result.package} — {result.detail}")
             if not result.success:
-                failed.append(app.record.package)
+                failed.append(result.package)
         QMessageBox.information(self, "Removal results", "\n\n".join(lines))
         if failed:
             QMessageBox.information(
@@ -613,6 +789,8 @@ class MainWindow(QMainWindow):
         self.start_scan()
 
     def _soft_action(self, kind: str) -> None:
+        if self._scanning or is_busy():
+            return
         apps = self._selected_apps(checked_only=True) or self._selected_apps()
         if not apps:
             QMessageBox.information(self, "Action", "Select or check an app first.")
@@ -620,26 +798,61 @@ class MainWindow(QMainWindow):
         if self.demo:
             QMessageBox.information(self, "Demo", "Demo mode does not change a phone.")
             return
-        lines = []
-        for app in apps:
+        def action(app):
             if kind == "force":
-                result = force_stop(self.adb, app.record.package)
-            elif kind == "overlay":
-                result = revoke_overlay(self.adb, app.record.package)
-            else:
-                result = disable_user(self.adb, app.record.package)
-            self.removals.append(result)
-            lines.append(f"{'OK' if result.success else 'FAILED'}: {result.package} — {result.detail}")
+                return force_stop(self.adb, app.record.package)
+            if kind == "overlay":
+                return revoke_overlay(self.adb, app.record.package)
+            return disable_user(self.adb, app.record.package)
+
+        titles = {"force": "Force stopping", "overlay": "Revoking overlay permission for", "disable": "Disabling"}
+        results = self._run_app_actions(apps, titles.get(kind, "Changing"), action)
+        lines = [f"{result.package} — {result.detail}" for result in results]
         QMessageBox.information(self, "Results", "\n".join(lines))
 
-    def save_session_report(self) -> None:
-        report = build_session(self.scan, self.removals)
+    def _run_app_actions(self, apps, title: str, action) -> list:
+        total = len(apps)
+        tracker.begin(title, f"{title}: 0/{total}")
+        results = []
+
+        def work():
+            with self._adb_lock:
+                for index, app in enumerate(apps):
+                    tracker.update(
+                        f"{title} {index + 1}/{total}: {app.record.package}",
+                        100.0 * index / total, 100.0 * index / total,
+                    )
+                    results.append(action(app))
+                    tracker.update(f"{title}: {index + 1}/{total} complete", 0, 100, index + 1, total)
+            return results
+
         try:
-            html_path, text_path = save_report(report)
-        except OSError as exc:
-            logging.warning("Report could not be saved: %s", exc)
-            QMessageBox.warning(self, "Report not saved", f"The report could not be saved.\n\n{exc}")
+            self._bg(work)
+        except Exception as exc:  # noqa: BLE001
+            logging.exception("Phone action failed")
+            tracker.finish(f"{title} stopped: {exc}", success=False)
+        else:
+            tracker.finish(f"{title} finished — {len(results)}/{total} apps")
+        self.removals.extend(results)
+        return results
+
+    def save_session_report(self) -> None:
+        if self._scanning or is_busy():
+            self.statusBar().showMessage("Wait for the current operation to finish before saving a report.")
             return
+        tracker.begin("Saving report", "Collecting the scan results…")
+        try:
+            def work():
+                report = build_session(self.scan, list(self.removals))
+                return save_report(report)
+            html_path, text_path = self._bg(work)
+        except Exception as exc:  # noqa: BLE001
+            logging.warning("Report could not be saved: %s", exc)
+            tracker.finish(f"Report not saved: {exc}", success=False)
+            QMessageBox.warning(self, "Report not saved", clean(f"The report could not be saved.\n\n{exc}"))
+            return
+        tracker.finish(f"Report saved — 2/2 files written to {html_path.parent}")
+        self.progress_panel.sync()
         QMessageBox.information(
             self,
             "Report saved",
@@ -651,6 +864,9 @@ class MainWindow(QMainWindow):
             pass
 
     def end_session(self) -> None:
+        if self._scanning or is_busy():
+            self.statusBar().showMessage("Wait for the current operation to finish before ending the session.")
+            return
         box = QMessageBox(self)
         box.setWindowTitle("End of session")
         box.setText(
@@ -662,14 +878,22 @@ class MainWindow(QMainWindow):
         )
         box.setStandardButtons(QMessageBox.Yes | QMessageBox.No)
         if box.exec() == QMessageBox.Yes and not self.demo:
-            self.adb.kill_server()
+            tracker.begin("Ending session", "Stopping ADB…")
+            self._bg(self._locked(self.adb.kill_server))
+            tracker.finish("Session ended. ADB stopped.")
+        else:
+            tracker.begin("Ending session")
+            tracker.finish("Session ended")
         self._scanned_serial = None
         self.auto_scan_armed = False
         self.stack.setCurrentWidget(self.checklist_page)
         self.statusBar().showMessage("Session ended. Turn USB debugging and Developer options off on the phone.")
 
     def open_prerequisites(self) -> None:
+        if self._scanning or is_busy():
+            return
         dialog = PrerequisiteDialog(self, allow_skip=True)
+        fit_to_work_area(dialog)
         dialog.exec()
         if dialog.installed:
             QMessageBox.information(self, "Restart", "The program will restart to pick up the new drivers.")
@@ -695,10 +919,17 @@ class MainWindow(QMainWindow):
         )
 
     def closeEvent(self, event) -> None:  # noqa: N802
+        if is_busy() or self._scanning:
+            self.statusBar().showMessage("Wait for the current operation to finish before closing.")
+            event.ignore()
+            return
+        self._closed = True
         self.poll_timer.stop()
         if not self.demo:
             try:
-                self.adb.kill_server()
+                tracker.begin("Closing", "Stopping ADB…")
+                self._bg(self.adb.kill_server)
+                tracker.finish("ADB stopped")
             except Exception:  # noqa: BLE001
                 pass
         super().closeEvent(event)

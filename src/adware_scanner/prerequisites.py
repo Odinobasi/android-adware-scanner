@@ -14,6 +14,7 @@ from pathlib import Path
 
 from .adb_client import AdbClient, AdbError
 from .paths import adb_executable, cache_dir, platform_tools_dir
+from .progress import byte_text, content_length, tracker
 
 GOOGLE_USB_URL = "https://dl.google.com/android/repository/usb_driver_r13-windows.zip"
 GOOGLE_USB_SHA256 = "360b01d3dfb6c41621a3a64ae570dfac2c9a40cca1b5a1f136ae90d02f5e9e0b"
@@ -58,10 +59,24 @@ def sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
-def download(url: str, dest: Path, timeout: float = 90.0) -> None:
+def download(url: str, dest: Path, timeout: float = 90.0, label: str = "driver") -> None:
+    message = f"Downloading {label}…"
+    tracker.update(message, 0, 60, 0, None)
     request = urllib.request.Request(url, headers={"User-Agent": "AndroidAdwareScanner"})
     with urllib.request.urlopen(request, timeout=timeout) as response, dest.open("wb") as handle:
-        shutil.copyfileobj(response, handle)
+        total = content_length(response)
+        done = 0
+        tracker.update(message, 0, 60, 0, total, detail=byte_text(0, total))
+        reader = getattr(response, "read1", response.read)
+        while True:
+            chunk = reader(64 * 1024)
+            if not chunk:
+                break
+            handle.write(chunk)
+            done += len(chunk)
+            tracker.update(message, 0, 60, done, total, detail=byte_text(done, total))
+        if total is not None and done != total:
+            raise RuntimeError(f"The download of {label} ended early ({byte_text(done, total)}).")
 
 
 def verify_hash(path: Path, expected: str) -> None:
@@ -218,15 +233,26 @@ def check_oneplus_note() -> CheckItem:
 
 
 def run_prerequisite_check() -> PrerequisiteReport:
-    return PrerequisiteReport(
-        items=[
-            check_adb(),
-            check_google_driver(),
-            check_samsung_driver(),
-            check_motorola_driver(),
-            check_oneplus_note(),
-        ]
-    )
+    checks = [
+        ("Checking bundled ADB", check_adb),
+        ("Checking for the Samsung Android USB Driver", check_samsung_driver),
+        ("Checking for the Google USB Driver", check_google_driver),
+        ("Checking for the Motorola USB Driver", check_motorola_driver),
+        ("Checking other phone brands", check_oneplus_note),
+    ]
+    found = {}
+    total = len(checks)
+    for index, (label, fn) in enumerate(checks):
+        tracker.update(
+            f"{label}…", 100.0 * index / total, 100.0 * index / total,
+            detail=f"{index}/{total} checks complete",
+        )
+        item = fn()
+        found[label] = item
+    tracker.update(f"Driver check complete — {total}/{total} checks complete", 100, 100, total, total)
+    # Keep the familiar display order: ADB, Google, Samsung, Motorola, other brands.
+    order = [checks[i][0] for i in (0, 2, 1, 3, 4)]
+    return PrerequisiteReport(items=[found[name] for name in order])
 
 
 def _elevate_and_wait(command: list[str], timeout: float = 300.0) -> int:
@@ -260,15 +286,23 @@ def install_google_driver(progress=None) -> str:
     archive = work / "usb_driver_r13-windows.zip"
     if progress:
         progress("Downloading Google USB Driver from Google…")
-    download(GOOGLE_USB_URL, archive)
+    download(GOOGLE_USB_URL, archive, label="Google USB Driver from Google")
+    tracker.update("Verifying Google USB Driver download…", 60, 64)
     verify_hash(archive, GOOGLE_USB_SHA256)
     with zipfile.ZipFile(archive) as zf:
-        zf.extractall(work)
+        members = zf.infolist()
+        for index, member in enumerate(members):
+            tracker.update(
+                "Extracting Google USB Driver…", 64, 72, index, len(members),
+                detail=f"{index}/{len(members)} files",
+            )
+            zf.extract(member, work)
     inf = work / "usb_driver" / "android_winusb.inf"
     if not inf.exists():
         raise RuntimeError("Google USB Driver archive did not contain android_winusb.inf")
     if progress:
         progress("Installing Google USB Driver (approve the Windows permission prompt)…")
+    tracker.update("Installing Google USB Driver (approve the Windows permission prompt)…", 72, 100)
     code = _elevate_and_wait(["pnputil", "/add-driver", str(inf), "/install"])
     if code not in {0, 3010}:
         raise RuntimeError(f"Google USB Driver install failed with exit code {code}")
@@ -295,10 +329,12 @@ def _samsung_download_url() -> str:
 def install_samsung_driver(progress=None) -> str:
     work = Path(tempfile.mkdtemp(prefix="aas-samsung-usb-", dir=str(cache_dir())))
     installer = work / "SAMSUNG_USB_Driver_for_Mobile_Phones.exe"
+    tracker.update("Finding the Samsung Android USB Driver download…", 0, 0)
     url = _samsung_download_url()
     if progress:
         progress("Downloading Samsung Android USB Driver from Samsung…")
-    download(url, installer)
+    download(url, installer, label="Samsung Android USB Driver from Samsung")
+    tracker.update("Verifying Samsung Android USB Driver download…", 60, 70)
     digest = sha256_file(installer)
     if digest.lower() != SAMSUNG_SHA256.lower():
         # Samsung rotates the installer. Accept a PE file from the official host
@@ -323,9 +359,11 @@ def install_samsung_driver(progress=None) -> str:
             raise RuntimeError("Samsung driver checksum mismatch.")
     if progress:
         progress("Installing Samsung USB Driver (approve the Windows permission prompt)…")
+    tracker.update("Installing Samsung Android USB Driver (approve the Windows permission prompt)…", 70, 100)
     code = _elevate_and_wait([str(installer), "/S"])
     if code not in {0, 3010}:
         # Some Samsung builds use NSIS -style silent flags.
+        tracker.update("Retrying Samsung Android USB Driver installation…", 70, 100)
         code = _elevate_and_wait([str(installer), "-s", "-quiet"])
     if code not in {0, 3010}:
         raise RuntimeError(f"Samsung USB Driver install failed with exit code {code}")
@@ -337,10 +375,12 @@ def install_motorola_driver(progress=None) -> str:
     msi = work / "Motorola_Mobile_Drivers_64bit.msi"
     if progress:
         progress("Downloading Motorola USB Driver from Motorola…")
-    download(MOTOROLA_URL, msi)
+    download(MOTOROLA_URL, msi, label="Motorola USB Driver from Motorola")
+    tracker.update("Verifying Motorola USB Driver download…", 60, 70)
     verify_hash(msi, MOTOROLA_SHA256)
     if progress:
         progress("Installing Motorola USB Driver (approve the Windows permission prompt)…")
+    tracker.update("Installing Motorola USB Driver (approve the Windows permission prompt)…", 70, 100)
     code = _elevate_and_wait(["msiexec", "/i", str(msi), "/qn", "/norestart"])
     if code not in {0, 3010}:
         raise RuntimeError(f"Motorola USB Driver install failed with exit code {code}")
@@ -350,12 +390,22 @@ def install_motorola_driver(progress=None) -> str:
 def install_missing_drivers(report: PrerequisiteReport, progress=None) -> list[str]:
     messages: list[str] = []
     keys = {item.key for item in report.missing_drivers}
-    if "google_driver" in keys:
-        messages.append(install_google_driver(progress))
-    if "samsung_driver" in keys:
-        messages.append(install_samsung_driver(progress))
-    if "motorola_driver" in keys:
-        messages.append(install_motorola_driver(progress))
+    jobs = [
+        (key, name, fn)
+        for key, name, fn in (
+            ("samsung_driver", "Samsung Android USB Driver", lambda p: install_samsung_driver(p)),
+            ("google_driver", "Google USB Driver", lambda p: install_google_driver(p)),
+            ("motorola_driver", "Motorola USB Driver", lambda p: install_motorola_driver(p)),
+        )
+        if key in keys
+    ]
+    total = len(jobs)
+    for index, (_key, name, fn) in enumerate(jobs):
+        a = 100.0 * index / total
+        b = 100.0 * (index + 1) / total
+        with tracker.scope(a, b, prefix=f"Driver {index + 1} of {total}: "):
+            messages.append(fn(progress))
+            tracker.update(f"{name} installed", 100, 100, 1, 1)
     return messages
 
 

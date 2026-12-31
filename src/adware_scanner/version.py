@@ -1,6 +1,6 @@
 """Application version. Keep in sync with GitHub release tags (vX.Y.Z)."""
 
-VERSION = "1.0.2"
+VERSION = "1.0.3"
 APP_NAME = "Android Adware Scanner"
 APP_ID = "AndroidAdwareScanner"
 GITHUB_OWNER = "Odinobasi"

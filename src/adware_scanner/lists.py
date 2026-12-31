@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from .paths import cache_dir, data_file
+from .progress import tracker
 from .version import BAD_PACKAGES_URL, WHITELIST_URL
 
 
@@ -53,6 +54,7 @@ class PackageLists:
     def refresh_from_github(self, timeout: float = 12.0) -> tuple[bool, str]:
         messages: list[str] = []
         ok = True
+        tracker.update("Downloading the adware list…", 0, 50, 0, 2)
         try:
             payload = self._download_json(BAD_PACKAGES_URL, timeout)
             self._validate_bad(payload)
@@ -64,6 +66,7 @@ class PackageLists:
         except (urllib.error.URLError, TimeoutError, ValueError, json.JSONDecodeError, OSError) as exc:
             ok = False
             messages.append(f"Could not refresh adware list ({exc}). Using {self.bad_source} copy.")
+        tracker.update("Downloading the trusted apps list…", 0, 50, 1, 2)
         try:
             payload = self._download_json(WHITELIST_URL, timeout)
             self._validate_whitelist(payload)
@@ -74,6 +77,7 @@ class PackageLists:
             messages.append("Whitelist updated from the online update server.")
         except (urllib.error.URLError, TimeoutError, ValueError, json.JSONDecodeError, OSError) as exc:
             messages.append(f"Could not refresh whitelist ({exc}). Using {self.whitelist_source} copy.")
+        tracker.update("Lists refreshed — 2/2", 0, 100, 2, 2)
         return ok, " ".join(messages)
 
     def match_bad(self, package: str) -> BadPackageHit | None:

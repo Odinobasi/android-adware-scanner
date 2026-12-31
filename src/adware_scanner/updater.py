@@ -100,13 +100,25 @@ def check_for_update(timeout: float = 12.0) -> UpdateInfo:
 
 
 def download_file(url: str, dest: Path, timeout: float = 60.0) -> None:
+    from .progress import byte_text, content_length, tracker
+
+    tracker.update("Downloading the update from the online update server…", 50, 90)
     request = urllib.request.Request(url, headers={"User-Agent": "AndroidAdwareScanner"})
     with urllib.request.urlopen(request, timeout=timeout) as response, dest.open("wb") as handle:
+        total = content_length(response)
+        done = 0
+        reader = getattr(response, "read1", response.read)
         while True:
-            chunk = response.read(1024 * 256)
+            chunk = reader(64 * 1024)
             if not chunk:
                 break
             handle.write(chunk)
+            done += len(chunk)
+            tracker.update(
+                "Downloading the update from the online update server…", 50, 90,
+                done, total, detail=byte_text(done, total),
+            )
+    tracker.update("Preparing to install the update and reopen…", 90, 100)
 
 
 def apply_windows_update(download_url: str) -> str:

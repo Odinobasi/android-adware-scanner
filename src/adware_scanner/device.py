@@ -5,6 +5,7 @@ from __future__ import annotations
 from .adb_client import AdbClient, AdbError
 from .models import DeviceInfo
 from .parsers import parse_adb_devices
+from .progress import tracker
 
 
 STATE_HELP = {
@@ -35,13 +36,19 @@ def enrich_device(adb: AdbClient, device: DeviceInfo) -> DeviceInfo:
     if device.state != "device":
         return device
     adb.serial = device.serial
-    device.manufacturer = adb.getprop("ro.product.manufacturer") or device.manufacturer
-    device.model = adb.getprop("ro.product.model") or device.model
-    device.android_version = adb.getprop("ro.build.version.release")
-    device.sdk = adb.getprop("ro.build.version.sdk")
-    serial_prop = adb.getprop("ro.serialno") or adb.getprop("ro.boot.serialno")
+
+    def prop(index: int, name: str) -> str:
+        tracker.update("Reading phone information…", 50, 100, index, 5, detail=f"{index}/5 properties read")
+        return adb.getprop(name)
+
+    device.manufacturer = prop(0, "ro.product.manufacturer") or device.manufacturer
+    device.model = prop(1, "ro.product.model") or device.model
+    device.android_version = prop(2, "ro.build.version.release")
+    device.sdk = prop(3, "ro.build.version.sdk")
+    serial_prop = prop(4, "ro.serialno") or adb.getprop("ro.boot.serialno")
     if serial_prop:
         device.serial = device.serial or serial_prop
+    tracker.update("Phone information read", 50, 100, 5, 5, detail="5/5 properties read")
     return device
 
 

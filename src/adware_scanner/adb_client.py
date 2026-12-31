@@ -8,6 +8,7 @@ import time
 from pathlib import Path
 
 from .paths import adb_executable, platform_tools_dir
+from .progress import tracker
 
 
 class AdbError(RuntimeError):
@@ -73,9 +74,12 @@ class AdbClient:
         return (result.stdout or result.stderr or "").strip()
 
     def start_server(self) -> None:
+        tracker.update("Starting ADB…", 0, 30)
         self.run(["start-server"], timeout=15)
+        tracker.update("ADB started", 0, 30, 1, 1)
 
     def kill_server(self) -> None:
+        tracker.update("Stopping ADB…", 0, 100)
         try:
             self.run(["kill-server"], timeout=10)
         except AdbError:
@@ -83,6 +87,7 @@ class AdbClient:
 
     def devices_raw(self) -> str:
         self.start_server()
+        tracker.update("Looking for connected phones…", 30, 50)
         result = self.run(["devices", "-l"], timeout=12)
         return result.stdout or ""
 
@@ -104,9 +109,14 @@ class AdbClient:
             return ""
 
     def wait_for_device(self, timeout: float = 20.0) -> None:
-        deadline = time.time() + timeout
+        started = time.time()
+        deadline = started + timeout
         last_error = ""
         while time.time() < deadline:
+            tracker.update(
+                "Waiting for the phone…", 0, 100,
+                detail=f"{int(time.time() - started)} of up to {int(timeout)} seconds",
+            )
             try:
                 self.run(["wait-for-device"], timeout=min(8, deadline - time.time() + 0.1), check=True)
                 return

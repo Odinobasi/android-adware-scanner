@@ -134,11 +134,25 @@ def main(argv: list[str] | None = None) -> int:
     app.setStyleSheet(APP_STYLESHEET)
     app.aboutToQuit.connect(stop_adb_server)
 
+    from adware_scanner.gui.progress_panel import StartupProgress, run_background
+    from adware_scanner.progress import tracker
+
+    startup = None
     if not args.skip_prereq and not args.demo:
-        report = run_prerequisite_check()
+        tracker.begin("Checking PC prerequisites", "Checking ADB and USB drivers…")
+        startup = StartupProgress()
+        fit_to_work_area(startup)
+        startup.show()
+        try:
+            report = run_background(run_prerequisite_check, owner=startup)
+        except BaseException:
+            startup.close()
+            raise
+        tracker.finish("Driver check complete")
+        startup.hide()
         needs_dialog = (not report.adb_ok) or bool(report.missing_drivers)
         if needs_dialog:
-            dialog = PrerequisiteDialog(allow_skip=True)
+            dialog = PrerequisiteDialog(allow_skip=True, initial_report=report)
             fit_to_work_area(dialog)
             dialog.exec()
             if dialog.installed:
@@ -153,6 +167,8 @@ def main(argv: list[str] | None = None) -> int:
     window = MainWindow(demo=args.demo, launched_from_toolkit=args.launched_from_toolkit)
     fit_to_work_area(window)
     window.show()
+    if startup is not None:
+        startup.close()
     logging.info("Main window shown")
     return app.exec()
 

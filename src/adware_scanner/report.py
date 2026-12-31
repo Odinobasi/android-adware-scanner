@@ -8,6 +8,7 @@ from pathlib import Path
 
 from .models import DeviceInfo, RemovalActionResult, ScanResult, SessionReport
 from .paths import reports_dir
+from .progress import tracker
 from .version import APP_NAME, VERSION
 
 
@@ -155,6 +156,7 @@ th {{ background: #eef3f8; text-align: left; }}
 
 
 def save_report(report: SessionReport, directory: Path | None = None) -> tuple[Path, Path]:
+    tracker.update("Preparing the reports folder… step 1/5", 0, 20, 0, 5)
     directory = directory or reports_dir()
     directory.mkdir(parents=True, exist_ok=True)
     stamp = report.generated_at.strftime("%Y%m%d-%H%M%S")
@@ -164,8 +166,14 @@ def save_report(report: SessionReport, directory: Path | None = None) -> tuple[P
         serial = "".join(ch if ch.isalnum() else "_" for ch in device.serial)
     html_path = directory / f"adware-report-{serial}-{stamp}.html"
     text_path = directory / f"adware-report-{serial}-{stamp}.txt"
+    tracker.update("Writing HTML report… step 2/5", 0, 100, 1, 5)
     html_path.write_text(render_html(report), encoding="utf-8")
+    tracker.update("Writing text report… step 3/5", 0, 100, 2, 5)
     text_path.write_text(render_text(report), encoding="utf-8")
+    tracker.update("Checking saved report files… step 4/5", 0, 100, 3, 5)
+    if not html_path.exists() or not text_path.exists():
+        raise OSError("The report files could not be found after saving.")
+    tracker.update("Report files saved… step 5/5", 0, 100, 4, 5)
     return html_path, text_path
 
 
