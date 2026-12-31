@@ -281,22 +281,28 @@ def schedule_restart(target: Path, new_file: Path | None = None, extra_args: lis
             str(powershell), "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",
             "-WindowStyle", "Hidden", "-File", str(helper),
         ]
-        flags = 0x00000008 | 0x00000200  # DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP
+        # Give the independent helper its own hidden console. Starting Windows
+        # PowerShell with no console at all can prevent the helper from running.
+        flags = 0x08000000 | 0x00000200  # CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP
+        diagnostic = open(log_dir / "update-helper-output.log", "wb")
         options = dict(
-            cwd=str(target.parent),
+            cwd=str(helper_dir),
             env=clean_environment(reset=True),
             close_fds=True,
             stdin=subprocess.DEVNULL,
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
+            stdout=diagnostic,
+            stderr=subprocess.STDOUT,
         )
         try:
             # Leave the old one-file process's job, if the system allows it.
-            subprocess.Popen(command, creationflags=flags | 0x01000000, **options)
-        except OSError as exc:
-            if getattr(exc, "winerror", None) != 5 and not isinstance(exc, PermissionError):
-                raise
-            subprocess.Popen(command, creationflags=flags, **options)
+            try:
+                subprocess.Popen(command, creationflags=flags | 0x01000000, **options)
+            except OSError as exc:
+                if getattr(exc, "winerror", None) != 5 and not isinstance(exc, PermissionError):
+                    raise
+                subprocess.Popen(command, creationflags=flags, **options)
+        finally:
+            diagnostic.close()
     except Exception:
         try:
             helper.unlink(missing_ok=True)

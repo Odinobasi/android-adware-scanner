@@ -148,11 +148,11 @@ def test_helper_is_detached_and_uses_clean_environment(tmp_path, monkeypatch):
         assert os.getpid() in cfg["pids"]
         assert cfg["arguments"] == "--updated"
         flags = kw["creationflags"]
-        assert flags & 0x00000008
+        assert flags & 0x08000000
         assert flags & 0x00000200
-        assert not flags & 0x08000000
+        assert not flags & 0x00000008
         assert kw["close_fds"] is True
-        assert kw["cwd"] == str(folder.resolve())
+        assert kw["cwd"] == str(helper.parent)
         assert not any(k.startswith("_PYI_") for k in kw["env"])
         assert kw["env"]["PYINSTALLER_RESET_ENVIRONMENT"] == "1"
         assert outer.read_bytes() == b"MZ old"

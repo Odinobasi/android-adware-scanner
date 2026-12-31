@@ -95,6 +95,10 @@ def main():
                     time.sleep(0.25)
                 log = local / "AndroidAdwareScanner" / "update.log"
                 details = (log.read_text(errors="replace") if log.exists() else "")
+                diagnostic = local / "AndroidAdwareScanner" / "update-helper-output.log"
+                if diagnostic.exists():
+                    details += "\nHelper output:\n" + diagnostic.read_text(errors="replace")
+                details += "\nFiles: " + ", ".join(str(x.relative_to(folder)) for x in folder.rglob("*"))
                 if error.exists():
                     details += "\n" + error.read_text(errors="replace")
                 assert result.returncode == 0 and marker.exists(), f"{name} failed ({result.returncode})\n{details}"
