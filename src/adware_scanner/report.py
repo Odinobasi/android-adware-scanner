@@ -8,7 +8,7 @@ from pathlib import Path
 
 from .models import DeviceInfo, RemovalActionResult, ScanResult, SessionReport
 from .paths import reports_dir
-from .progress import tracker
+from .progress import clean, tracker
 from .version import APP_NAME, VERSION
 
 
@@ -37,7 +37,7 @@ def render_text(report: SessionReport) -> str:
         )
     if report.scan:
         lines.append(f"Scan time: {report.scan.scanned_at.strftime('%Y-%m-%d %H:%M:%S')}")
-        lines.append(f"Adware list source: {report.scan.list_source}")
+        lines.append(f"Adware list source: {clean(report.scan.list_source)}")
         lines.append("")
         counts = {"High": 0, "Medium": 0, "Low": 0, "Clean": 0}
         for app in report.scan.apps:

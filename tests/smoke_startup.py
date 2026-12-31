@@ -61,7 +61,7 @@ def record(*a, **k):
 tracker.update = record
 
 lists.PackageLists.refresh_from_github = lambda self, timeout=12.0: (time.sleep(.15) or (True, "Lists refreshed."))
-mw.check_for_update = lambda: updater.UpdateInfo(current="1.0.3", latest="1.0.3", newer=False)
+mw.check_for_update = lambda: updater.UpdateInfo(current="1.0.4", latest="1.0.4", newer=False)
 
 messages = []
 errors = []

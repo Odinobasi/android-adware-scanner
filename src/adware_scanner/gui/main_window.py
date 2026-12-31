@@ -57,10 +57,10 @@ from .window_fit import fit_to_work_area
 from ..progress import clean, tracker
 
 RISK_COLORS = {
-    "High": QColor("#9b1c1c"),
-    "Medium": QColor("#9a5b00"),
-    "Low": QColor("#1d4e89"),
-    "Clean": QColor("#1f7a4d"),
+    "High": QColor("#FF6B63"),
+    "Medium": QColor("#E8B53A"),
+    "Low": QColor("#8FC1F0"),
+    "Clean": QColor("#5FD27E"),
 }
 
 
@@ -172,6 +172,16 @@ class MainWindow(QMainWindow):
             subtitle.setText(subtitle.text() + "  ·  launched from toolkit")
         titles.addWidget(title)
         titles.addWidget(subtitle)
+        try:
+            from PySide6.QtGui import QPixmap
+            logo_pixmap = QPixmap(str(resource_path("data", "GeekSquad-Logo.png")))
+            if not logo_pixmap.isNull():
+                logo = QLabel()
+                logo.setPixmap(logo_pixmap.scaled(84, 52, Qt.KeepAspectRatio, Qt.SmoothTransformation))
+                header_layout.addWidget(logo)
+                header_layout.addSpacing(8)
+        except Exception:  # noqa: BLE001
+            logging.debug("Could not show the header logo", exc_info=True)
         header_layout.addLayout(titles, 1)
         self.refresh_btn = QPushButton("Refresh")
         self.prereq_btn = QPushButton("Check / Install PC prerequisites")
@@ -263,7 +273,7 @@ class MainWindow(QMainWindow):
         for _ in range(5):
             label = QLabel("")
             label.setWordWrap(True)
-            label.setStyleSheet("background: white; border: 1px solid #d5dde6; border-radius: 6px; padding: 10px;")
+            label.setStyleSheet("background: #1C1C1C; color: #E6E6E6; border: 1px solid #2C2C2C; border-radius: 6px; padding: 10px;")
             self.step_labels.append(label)
             layout.addWidget(label)
 
@@ -271,7 +281,7 @@ class MainWindow(QMainWindow):
         self.auto_scan_box = QCheckBox("Auto-scan when the phone is authorized")
         self.auto_scan_box.setChecked(True)
         options.addWidget(self.auto_scan_box)
-        self.pdf_link = QLabel('<a href="pdf">Open full PDF guide</a>')
+        self.pdf_link = QLabel('<a href="pdf" style="color: #F58025;">Open full PDF guide</a>')
         self.pdf_link.setTextFormat(Qt.RichText)
         self.pdf_link.setOpenExternalLinks(False)
         self.pdf_link.linkActivated.connect(lambda _: self.open_pdf())
@@ -670,7 +680,7 @@ class MainWindow(QMainWindow):
         self.summary.setText(
             f"{result.device.manufacturer} {result.device.model}  ·  Android {result.device.android_version}  ·  "
             f"{len(ranked)} user apps  ·  {counts['High']} High, {counts['Medium']} Medium, "
-            f"{counts['Low']} Low, {counts['Clean']} Clean  ·  list: {result.list_source}"
+            f"{counts['Low']} Low, {counts['Clean']} Clean  ·  list: {clean(result.list_source)}"
         )
         self.table.setRowCount(len(ranked))
         for row, app in enumerate(ranked):
@@ -691,9 +701,9 @@ class MainWindow(QMainWindow):
             for col, value in enumerate(values, start=1):
                 item = QTableWidgetItem(value)
                 if col == 1:
-                    item.setForeground(RISK_COLORS.get(app.risk, QColor("#1c2430")))
+                    item.setForeground(RISK_COLORS.get(app.risk, QColor("#E6E6E6")))
                 if app.recent_install:
-                    item.setBackground(QColor("#fff6d8"))
+                    item.setBackground(QColor("#30271D"))
                 self.table.setItem(row, col, item)
             self.table.item(row, 0).setData(Qt.UserRole, app)
         if ranked:

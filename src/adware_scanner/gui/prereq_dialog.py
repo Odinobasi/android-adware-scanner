@@ -127,7 +127,8 @@ class PrerequisiteDialog(QDialog):
             mark = "OK" if item.ok else "MISSING"
             row = QListWidgetItem(f"[{mark}] {item.title} — {item.detail}")
             if not item.ok:
-                row.setForeground(Qt.darkRed)
+                from PySide6.QtGui import QColor
+                row.setForeground(QColor("#FF6B63"))
             self.list.addItem(row)
         missing = self.report.missing_drivers
         self.install_btn.setEnabled(bool(missing) and self.report.adb_ok)

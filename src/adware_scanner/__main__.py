@@ -80,7 +80,12 @@ def _show_error(message: str) -> None:
     try:
         from PySide6.QtWidgets import QApplication, QMessageBox
 
+        from adware_scanner.gui.branding import install_branding, set_app_user_model_id
+
+        if QApplication.instance() is None:
+            set_app_user_model_id()
         app = QApplication.instance() or QApplication(sys.argv)
+        install_branding(app)
         QMessageBox.warning(None, "Android Adware Scanner", message)
         del app
     except Exception:  # noqa: BLE001
@@ -129,9 +134,13 @@ def main(argv: list[str] | None = None) -> int:
     from adware_scanner.gui.styles import APP_STYLESHEET
     from adware_scanner.prerequisites import relaunch_self, run_prerequisite_check
 
+    from adware_scanner.gui.branding import install_branding, set_app_user_model_id
+
+    set_app_user_model_id()
     app = QApplication(sys.argv)
     app.setApplicationName("Android Adware Scanner")
     app.setStyleSheet(APP_STYLESHEET)
+    install_branding(app)
     app.aboutToQuit.connect(stop_adb_server)
 
     from adware_scanner.gui.progress_panel import StartupProgress, run_background

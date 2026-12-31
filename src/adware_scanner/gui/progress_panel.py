@@ -41,11 +41,11 @@ class Bar(QWidget):
         p = QPainter(self)
         p.setRenderHint(QPainter.Antialiasing)
         rect = QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5)
-        p.setPen(QColor("#c9d3de"))
-        p.setBrush(QColor("#ffffff"))
+        p.setPen(QColor("#3C3C3C"))
+        p.setBrush(QColor("#121212"))
         p.drawRoundedRect(rect, 3, 3)
         p.setPen(Qt.NoPen)
-        p.setBrush(QColor("#9b1c1c" if self.failed else "#e8771a"))
+        p.setBrush(QColor("#E5534B" if self.failed else "#F58025"))
         inner = rect.adjusted(2, 2, -2, -2)
         if self.fraction is None:
             width = max(30.0, inner.width() * 0.28)
@@ -71,7 +71,7 @@ class ProgressPanel(QFrame):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setObjectName("ProgressPanel")
-        self.setStyleSheet("QFrame#ProgressPanel { background: #ffffff; border-top: 1px solid #c9d3de; }")
+        self.setStyleSheet("QFrame#ProgressPanel { background: #1C1C1C; border-top: 1px solid #2C2C2C; }")
         grid = QGridLayout(self)
         grid.setContentsMargins(12, 8, 12, 8)
         grid.setHorizontalSpacing(10)
