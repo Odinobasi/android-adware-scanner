@@ -123,7 +123,8 @@ def main(argv: list[str] | None = None) -> int:
 
     from PySide6.QtWidgets import QApplication, QMessageBox
 
-    from adware_scanner.gui.main_window import MainWindow, fit_to_work_area
+    from adware_scanner.gui.main_window import MainWindow
+    from adware_scanner.gui.window_fit import fit_to_work_area
     from adware_scanner.gui.prereq_dialog import PrerequisiteDialog
     from adware_scanner.gui.styles import APP_STYLESHEET
     from adware_scanner.prerequisites import relaunch_self, run_prerequisite_check
