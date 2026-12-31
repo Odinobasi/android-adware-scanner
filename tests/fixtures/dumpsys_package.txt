@@ -1,0 +1,111 @@
+Packages:
+  Package [com.document.pdf.viewer] (a1b2c3):
+    userId=10234
+    pkg=Package{11aa com.document.pdf.viewer}
+    versionCode=321 minSdk=21 targetSdk=33
+    versionName=3.2.1
+    flags=[ HAS_CODE ALLOW_CLEAR_USER_DATA ]
+    firstInstallTime=2026-12-29 10:15:00
+    lastUpdateTime=2026-12-29 10:15:00
+    installerPackageName=null
+    User 0: ceDataInode=1 installed=true hidden=false suspended=false enabled=0 instant=false
+    requested permissions:
+      android.permission.INTERNET
+      android.permission.SYSTEM_ALERT_WINDOW
+      android.permission.RECEIVE_BOOT_COMPLETED
+      android.permission.ACCESS_NETWORK_STATE
+    install permissions:
+      android.permission.INTERNET: granted=true
+      android.permission.RECEIVE_BOOT_COMPLETED: granted=true
+      android.permission.SYSTEM_ALERT_WINDOW: granted=true
+    User 0:
+      runtime permissions:
+        android.permission.POST_NOTIFICATIONS: granted=true
+
+  Package [com.spotify.music] (d4e5f6):
+    userId=10235
+    pkg=Package{22bb com.spotify.music}
+    versionCode=890 minSdk=23 targetSdk=34
+    versionName=8.9.0
+    flags=[ HAS_CODE ALLOW_CLEAR_USER_DATA ]
+    firstInstallTime=2026-08-01 09:00:00
+    lastUpdateTime=2026-12-20 18:22:00
+    installerPackageName=com.android.vending
+    User 0: ceDataInode=2 installed=true hidden=false suspended=false enabled=0 instant=false
+    requested permissions:
+      android.permission.INTERNET
+      android.permission.RECEIVE_BOOT_COMPLETED
+    install permissions:
+      android.permission.INTERNET: granted=true
+      android.permission.RECEIVE_BOOT_COMPLETED: granted=true
+    android.intent.action.MAIN:
+      com.spotify.music/.MainActivity
+    android.intent.category.LAUNCHER:
+      com.spotify.music/.MainActivity
+
+  Package [com.st.launcher.lite] (778899):
+    userId=10236
+    pkg=Package{33cc com.st.launcher.lite}
+    versionCode=24 minSdk=21 targetSdk=30
+    versionName=2.4.0
+    flags=[ HAS_CODE ALLOW_CLEAR_USER_DATA ]
+    firstInstallTime=2026-11-02 12:00:00
+    lastUpdateTime=2026-11-02 12:00:00
+    installerPackageName=com.android.packageinstaller
+    User 0: ceDataInode=3 installed=true hidden=false suspended=false enabled=0 instant=false
+    requested permissions:
+      android.permission.INTERNET
+      android.permission.RECEIVE_BOOT_COMPLETED
+      android.permission.SYSTEM_ALERT_WINDOW
+    install permissions:
+      android.permission.INTERNET: granted=true
+      android.permission.RECEIVE_BOOT_COMPLETED: granted=true
+    android.intent.action.MAIN:
+      com.st.launcher.lite/.Launcher
+    android.intent.category.LAUNCHER:
+      com.st.launcher.lite/.Launcher
+    android.intent.category.HOME:
+      com.st.launcher.lite/.Launcher
+
+  Package [com.google.android.youtube] (aa11bb):
+    userId=10237
+    pkg=Package{44dd com.google.android.youtube}
+    versionCode=1900 minSdk=26 targetSdk=34
+    versionName=19.0
+    flags=[ HAS_CODE ALLOW_CLEAR_USER_DATA ]
+    firstInstallTime=2026-01-10 08:00:00
+    lastUpdateTime=2026-12-01 08:00:00
+    installerPackageName=com.android.vending
+    User 0: ceDataInode=4 installed=true hidden=false suspended=false enabled=0 instant=false
+    requested permissions:
+      android.permission.INTERNET
+    install permissions:
+      android.permission.INTERNET: granted=true
+    android.intent.action.MAIN:
+      com.google.android.youtube/.HomeActivity
+    android.intent.category.LAUNCHER:
+      com.google.android.youtube/.HomeActivity
+
+  Package [com.example.cleaner.free] (cc22dd):
+    userId=10238
+    pkg=Package{55ee com.example.cleaner.free}
+    versionCode=18 minSdk=21 targetSdk=29
+    versionName=1.0.8
+    flags=[ HAS_CODE ALLOW_CLEAR_USER_DATA ]
+    firstInstallTime=2026-12-30 16:40:00
+    lastUpdateTime=2026-12-30 16:40:00
+    installerPackageName=com.google.android.packageinstaller
+    User 0: ceDataInode=5 installed=true hidden=false suspended=false enabled=0 instant=false
+    requested permissions:
+      android.permission.INTERNET
+      android.permission.RECEIVE_BOOT_COMPLETED
+      android.permission.REQUEST_INSTALL_PACKAGES
+      android.permission.SYSTEM_ALERT_WINDOW
+    install permissions:
+      android.permission.INTERNET: granted=true
+      android.permission.RECEIVE_BOOT_COMPLETED: granted=true
+      android.permission.REQUEST_INSTALL_PACKAGES: granted=true
+    android.intent.action.MAIN:
+      com.example.cleaner.free/.MainActivity
+    android.intent.category.LAUNCHER:
+      com.example.cleaner.free/.MainActivity

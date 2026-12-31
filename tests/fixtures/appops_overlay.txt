@@ -1,0 +1,2 @@
+com.document.pdf.viewer
+com.st.launcher.lite

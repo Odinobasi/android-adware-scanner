@@ -1,0 +1,5 @@
+package:/data/app/~~a1==/com.document.pdf.viewer-b2==/base.apk=com.document.pdf.viewer installer=null uid:10234
+package:/data/app/~~c3==/com.spotify.music-d4==/base.apk=com.spotify.music installer=com.android.vending uid:10235
+package:/data/app/~~e5==/com.st.launcher.lite-f6==/base.apk=com.st.launcher.lite installer=com.android.packageinstaller uid:10236
+package:/data/app/~~g7==/com.google.android.youtube-h8==/base.apk=com.google.android.youtube installer=com.android.vending uid:10237
+package:/data/app/~~i9==/com.example.cleaner.free-j0==/base.apk=com.example.cleaner.free installer=com.google.android.packageinstaller uid:10238

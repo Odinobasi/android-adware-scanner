@@ -1,0 +1,3 @@
+system,com.android.phone,1001
+user,com.st.launcher.lite,10236
+user,com.spotify.music,10235
