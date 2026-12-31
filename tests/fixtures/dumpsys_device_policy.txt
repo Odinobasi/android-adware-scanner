@@ -1,0 +1,8 @@
+Device Policy Manager state:
+  Enabled Device Admins:
+    com.example.cleaner.free/.AdminReceiver:
+      uid=10238
+      policies: 0
+    com.google.android.apps.work.clouddpc/.receivers.CloudDeviceAdminReceiver:
+      uid=10112
+  Device Owner: 

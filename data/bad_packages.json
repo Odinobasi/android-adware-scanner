@@ -1,0 +1,870 @@
+{
+  "version": 1,
+  "updated": "2026-12-31",
+  "notes": "Known adware, HiddenAds, and related scam package names from public vendor research. Heuristics carry most of the scoring. Each entry cites its source.",
+  "packages": [
+    {
+      "package": "com.ngocph.masterfree",
+      "name": "Video downloader master",
+      "family": "AdDisplay.Ashas",
+      "source": "ESET Research, Android/AdDisplay.Ashas",
+      "source_url": "https://www.eset.com/blog/en/research/tracking-down-developer-android-adware/"
+    },
+    {
+      "package": "com.mghstudio.ringtonemaker",
+      "name": "Ringtone maker",
+      "family": "AdDisplay.Ashas",
+      "source": "ESET Research, Android/AdDisplay.Ashas",
+      "source_url": "https://www.eset.com/blog/en/research/tracking-down-developer-android-adware/"
+    },
+    {
+      "package": "com.hunghh.instadownloader",
+      "name": "Insta downloader",
+      "family": "AdDisplay.Ashas",
+      "source": "ESET Research, Android/AdDisplay.Ashas",
+      "source_url": "https://www.eset.com/blog/en/research/tracking-down-developer-android-adware/"
+    },
+    {
+      "package": "com.chungit.tank1990",
+      "name": "Tank 1990",
+      "family": "AdDisplay.Ashas",
+      "source": "ESET Research, Android/AdDisplay.Ashas",
+      "source_url": "https://www.eset.com/blog/en/research/tracking-down-developer-android-adware/"
+    },
+    {
+      "package": "com.video.downloadmasterfree",
+      "name": "Video download master free",
+      "family": "AdDisplay.Ashas",
+      "source": "ESET Research, Android/AdDisplay.Ashas",
+      "source_url": "https://www.eset.com/blog/en/research/tracking-down-developer-android-adware/"
+    },
+    {
+      "package": "com.massapp.instadownloader",
+      "name": "Insta downloader",
+      "family": "AdDisplay.Ashas",
+      "source": "ESET Research, Android/AdDisplay.Ashas",
+      "source_url": "https://www.eset.com/blog/en/research/tracking-down-developer-android-adware/"
+    },
+    {
+      "package": "com.chungit.tankbattle",
+      "name": "Tank battle",
+      "family": "AdDisplay.Ashas",
+      "source": "ESET Research, Android/AdDisplay.Ashas",
+      "source_url": "https://www.eset.com/blog/en/research/tracking-down-developer-android-adware/"
+    },
+    {
+      "package": "com.chungit.basketball",
+      "name": "Basketball",
+      "family": "AdDisplay.Ashas",
+      "source": "ESET Research, Android/AdDisplay.Ashas",
+      "source_url": "https://www.eset.com/blog/en/research/tracking-down-developer-android-adware/"
+    },
+    {
+      "package": "com.applecat.worldchampion2018",
+      "name": "World champion 2018",
+      "family": "AdDisplay.Ashas",
+      "source": "ESET Research, Android/AdDisplay.Ashas",
+      "source_url": "https://www.eset.com/blog/en/research/tracking-down-developer-android-adware/"
+    },
+    {
+      "package": "org.minigamehouse.photoalbum",
+      "name": "Photo album",
+      "family": "AdDisplay.Ashas",
+      "source": "ESET Research, Android/AdDisplay.Ashas",
+      "source_url": "https://www.eset.com/blog/en/research/tracking-down-developer-android-adware/"
+    },
+    {
+      "package": "com.mngh.tuanvn.fbvideodownloader",
+      "name": "FB video downloader",
+      "family": "AdDisplay.Ashas",
+      "source": "ESET Research, Android/AdDisplay.Ashas",
+      "source_url": "https://www.eset.com/blog/en/research/tracking-down-developer-android-adware/"
+    },
+    {
+      "package": "com.v2social.socialdownloader",
+      "name": "Social downloader",
+      "family": "AdDisplay.Ashas",
+      "source": "ESET Research, Android/AdDisplay.Ashas",
+      "source_url": "https://www.eset.com/blog/en/research/tracking-down-developer-android-adware/"
+    },
+    {
+      "package": "com.hikeforig.hashtag",
+      "name": "Hashtag",
+      "family": "AdDisplay.Ashas",
+      "source": "ESET Research, Android/AdDisplay.Ashas",
+      "source_url": "https://www.eset.com/blog/en/research/tracking-down-developer-android-adware/"
+    },
+    {
+      "package": "com.chungit.heroesjump",
+      "name": "Heroes jump",
+      "family": "AdDisplay.Ashas",
+      "source": "ESET Research, Android/AdDisplay.Ashas",
+      "source_url": "https://www.eset.com/blog/en/research/tracking-down-developer-android-adware/"
+    },
+    {
+      "package": "com.mp4.video.downloader",
+      "name": "MP4 video downloader",
+      "family": "AdDisplay.Ashas",
+      "source": "ESET Research, Android/AdDisplay.Ashas",
+      "source_url": "https://www.eset.com/blog/en/research/tracking-down-developer-android-adware/"
+    },
+    {
+      "package": "com.videotomp4.downloader",
+      "name": "Video to MP4 downloader",
+      "family": "AdDisplay.Ashas",
+      "source": "ESET Research, Android/AdDisplay.Ashas",
+      "source_url": "https://www.eset.com/blog/en/research/tracking-down-developer-android-adware/"
+    },
+    {
+      "package": "boxs.puzzles.Puzzlebox",
+      "name": "Puzzlebox",
+      "family": "AdDisplay.Ashas",
+      "source": "ESET Research, Android/AdDisplay.Ashas",
+      "source_url": "https://www.eset.com/blog/en/research/tracking-down-developer-android-adware/"
+    },
+    {
+      "package": "com.intatwitfb.download.videodownloader",
+      "name": "Video downloader",
+      "family": "AdDisplay.Ashas",
+      "source": "ESET Research, Android/AdDisplay.Ashas",
+      "source_url": "https://www.eset.com/blog/en/research/tracking-down-developer-android-adware/"
+    },
+    {
+      "package": "com.doscreenrecorder.screenrecorder",
+      "name": "Screen recorder",
+      "family": "AdDisplay.Ashas",
+      "source": "ESET Research, Android/AdDisplay.Ashas",
+      "source_url": "https://www.eset.com/blog/en/research/tracking-down-developer-android-adware/"
+    },
+    {
+      "package": "com.toptools.allvideodownloader",
+      "name": "All video downloader",
+      "family": "AdDisplay.Ashas",
+      "source": "ESET Research, Android/AdDisplay.Ashas",
+      "source_url": "https://www.eset.com/blog/en/research/tracking-down-developer-android-adware/"
+    },
+    {
+      "package": "com.top1.videodownloader",
+      "name": "Video downloader",
+      "family": "AdDisplay.Ashas",
+      "source": "ESET Research, Android/AdDisplay.Ashas",
+      "source_url": "https://www.eset.com/blog/en/research/tracking-down-developer-android-adware/"
+    },
+    {
+      "package": "com.santastudio.headsoccer2",
+      "name": "Head soccer 2",
+      "family": "AdDisplay.Ashas",
+      "source": "ESET Research, Android/AdDisplay.Ashas",
+      "source_url": "https://www.eset.com/blog/en/research/tracking-down-developer-android-adware/"
+    },
+    {
+      "package": "com.ringtonemakerpro.ringtonemakerapp2019",
+      "name": "Ringtone maker pro",
+      "family": "AdDisplay.Ashas",
+      "source": "ESET Research, Android/AdDisplay.Ashas",
+      "source_url": "https://www.eset.com/blog/en/research/tracking-down-developer-android-adware/"
+    },
+    {
+      "package": "com.hugofq.solucionariodebaldor",
+      "name": "Solucionario de Baldor",
+      "family": "AdDisplay.Ashas",
+      "source": "ESET Research, Android/AdDisplay.Ashas",
+      "source_url": "https://www.eset.com/blog/en/research/tracking-down-developer-android-adware/"
+    },
+    {
+      "package": "com.anit.bouncingball",
+      "name": "Bouncing ball",
+      "family": "AdDisplay.Ashas",
+      "source": "ESET Research, Android/AdDisplay.Ashas",
+      "source_url": "https://www.eset.com/blog/en/research/tracking-down-developer-android-adware/"
+    },
+    {
+      "package": "com.dktools.liteforfb",
+      "name": "Lite for FB",
+      "family": "AdDisplay.Ashas",
+      "source": "ESET Research, Android/AdDisplay.Ashas",
+      "source_url": "https://www.eset.com/blog/en/research/tracking-down-developer-android-adware/"
+    },
+    {
+      "package": "net.radiogroup.tvnradio",
+      "name": "TVN radio",
+      "family": "AdDisplay.Ashas",
+      "source": "ESET Research, Android/AdDisplay.Ashas",
+      "source_url": "https://www.eset.com/blog/en/research/tracking-down-developer-android-adware/"
+    },
+    {
+      "package": "com.floating.tube.bymuicv",
+      "name": "Floating tube",
+      "family": "AdDisplay.Ashas",
+      "source": "ESET Research, Android/AdDisplay.Ashas",
+      "source_url": "https://www.eset.com/blog/en/research/tracking-down-developer-android-adware/"
+    },
+    {
+      "package": "org.cocos2dx.SpiderSolitaireGames",
+      "name": "Spider solitaire",
+      "family": "AdDisplay.Ashas",
+      "source": "ESET Research, Android/AdDisplay.Ashas",
+      "source_url": "https://www.eset.com/blog/en/research/tracking-down-developer-android-adware/"
+    },
+    {
+      "package": "games.puzzle.crosssum",
+      "name": "Cross sum",
+      "family": "AdDisplay.Ashas",
+      "source": "ESET Research, Android/AdDisplay.Ashas",
+      "source_url": "https://www.eset.com/blog/en/research/tracking-down-developer-android-adware/"
+    },
+    {
+      "package": "dots.yellow.craft",
+      "name": "Yellow craft",
+      "family": "AdDisplay.Ashas",
+      "source": "ESET Research, Android/AdDisplay.Ashas",
+      "source_url": "https://www.eset.com/blog/en/research/tracking-down-developer-android-adware/"
+    },
+    {
+      "package": "com.tvngroup.ankina.reminderWater",
+      "name": "Water reminder",
+      "family": "AdDisplay.Ashas",
+      "source": "ESET Research, Android/AdDisplay.Ashas",
+      "source_url": "https://www.eset.com/blog/en/research/tracking-down-developer-android-adware/"
+    },
+    {
+      "package": "com.hdevs.ringtonemaker2019",
+      "name": "Ringtone maker 2019",
+      "family": "AdDisplay.Ashas",
+      "source": "ESET Research, Android/AdDisplay.Ashas",
+      "source_url": "https://www.eset.com/blog/en/research/tracking-down-developer-android-adware/"
+    },
+    {
+      "package": "com.carlosapps.solucionariodebaldor",
+      "name": "Solucionario de Baldor",
+      "family": "AdDisplay.Ashas",
+      "source": "ESET Research, Android/AdDisplay.Ashas",
+      "source_url": "https://www.eset.com/blog/en/research/tracking-down-developer-android-adware/"
+    },
+    {
+      "package": "com.mngh1.flatmusic",
+      "name": "Flat music",
+      "family": "AdDisplay.Ashas",
+      "source": "ESET Research, Android/AdDisplay.Ashas",
+      "source_url": "https://www.eset.com/blog/en/research/tracking-down-developer-android-adware/"
+    },
+    {
+      "package": "com.tvn.app.smartnote",
+      "name": "Smart note",
+      "family": "AdDisplay.Ashas",
+      "source": "ESET Research, Android/AdDisplay.Ashas",
+      "source_url": "https://www.eset.com/blog/en/research/tracking-down-developer-android-adware/"
+    },
+    {
+      "package": "com.thrtop.alldownloader",
+      "name": "All downloader",
+      "family": "AdDisplay.Ashas",
+      "source": "ESET Research, Android/AdDisplay.Ashas",
+      "source_url": "https://www.eset.com/blog/en/research/tracking-down-developer-android-adware/"
+    },
+    {
+      "package": "com.anthu91.soccercard",
+      "name": "Soccer card",
+      "family": "AdDisplay.Ashas",
+      "source": "ESET Research, Android/AdDisplay.Ashas",
+      "source_url": "https://www.eset.com/blog/en/research/tracking-down-developer-android-adware/"
+    },
+    {
+      "package": "com.hugofq.wismichudosmildiecisiete",
+      "name": "Wismichudos",
+      "family": "AdDisplay.Ashas",
+      "source": "ESET Research, Android/AdDisplay.Ashas",
+      "source_url": "https://www.eset.com/blog/en/research/tracking-down-developer-android-adware/"
+    },
+    {
+      "package": "com.gamebasketball.basketballperfectshot",
+      "name": "Basketball perfect shot",
+      "family": "AdDisplay.Ashas",
+      "source": "ESET Research, Android/AdDisplay.Ashas",
+      "source_url": "https://www.eset.com/blog/en/research/tracking-down-developer-android-adware/"
+    },
+    {
+      "package": "com.nteam.solitairefree",
+      "name": "Solitaire free",
+      "family": "AdDisplay.Ashas",
+      "source": "ESET Research, Android/AdDisplay.Ashas",
+      "source_url": "https://www.eset.com/blog/en/research/tracking-down-developer-android-adware/"
+    },
+    {
+      "package": "com.instafollowers.hiketop",
+      "name": "Hike top",
+      "family": "AdDisplay.Ashas",
+      "source": "ESET Research, Android/AdDisplay.Ashas",
+      "source_url": "https://www.eset.com/blog/en/research/tracking-down-developer-android-adware/"
+    },
+    {
+      "package": "com.mobilesoft.security.password",
+      "name": "All Passwords",
+      "family": "Lookout adware IOC",
+      "source": "Lookout App IOCs (BeiTaAd companion list)",
+      "source_url": "https://www.lookout.com/Uploads/csv/App_IOCs.csv"
+    },
+    {
+      "package": "com.zooitlab.antiadsbrowser",
+      "name": "Anti-ads Browser",
+      "family": "Lookout adware IOC",
+      "source": "Lookout App IOCs (BeiTaAd companion list)",
+      "source_url": "https://www.lookout.com/Uploads/csv/App_IOCs.csv"
+    },
+    {
+      "package": "com.smarttool.backup.smscontacts",
+      "name": "Data Saver",
+      "family": "Lookout adware IOC",
+      "source": "Lookout App IOCs (BeiTaAd companion list)",
+      "source_url": "https://www.lookout.com/Uploads/csv/App_IOCs.csv"
+    },
+    {
+      "package": "com.st.launcher.lite",
+      "name": "Lite Launcher",
+      "family": "Lookout adware IOC",
+      "source": "Lookout App IOCs (BeiTaAd companion list)",
+      "source_url": "https://www.lookout.com/Uploads/csv/App_IOCs.csv"
+    },
+    {
+      "package": "com.dentonix.myphone",
+      "name": "My Phone",
+      "family": "Lookout adware IOC",
+      "source": "Lookout App IOCs (BeiTaAd companion list)",
+      "source_url": "https://www.lookout.com/Uploads/csv/App_IOCs.csv"
+    },
+    {
+      "package": "com.nightlight.app",
+      "name": "Night Light",
+      "family": "Lookout adware IOC",
+      "source": "Lookout App IOCs (BeiTaAd companion list)",
+      "source_url": "https://www.lookout.com/Uploads/csv/App_IOCs.csv"
+    },
+    {
+      "package": "com.phoneplusapp",
+      "name": "Phone Plus",
+      "family": "Lookout adware IOC",
+      "source": "Lookout App IOCs (BeiTaAd companion list)",
+      "source_url": "https://www.lookout.com/Uploads/csv/App_IOCs.csv"
+    },
+    {
+      "package": "com.cootek.beita.plugin",
+      "name": "BeiTa plugin",
+      "family": "BeiTaAd",
+      "source": "Lookout Threat Intel, BeiTaAd",
+      "source_url": "https://www.lookout.com/threat-intelligence/article/beitaplugin-adware"
+    },
+    {
+      "package": "com.mobutils.android.beita.plugin",
+      "name": "BeiTa plugin",
+      "family": "BeiTaAd",
+      "source": "Lookout Threat Intel, BeiTaAd",
+      "source_url": "https://www.lookout.com/threat-intelligence/article/beitaplugin-adware"
+    },
+    {
+      "package": "com.qrcode.barcode.reader.scanner.free",
+      "name": "Smart Scan",
+      "family": "BeiTaAd carrier app",
+      "source": "Lookout Threat Intel, BeiTaAd",
+      "source_url": "https://www.lookout.com/threat-intelligence/article/beitaplugin-adware"
+    },
+    {
+      "package": "com.document.pdf.viewer",
+      "name": "PDF reader \u2013 documents viewer",
+      "family": "HiddenAds.PPMA",
+      "source": "Malwarebytes, Android/Adware.HiddenAds.PPMA",
+      "source_url": "https://www.malwarebytes.com/blog/news/2022/08/adware-found-on-google-play-pdf-reader-servicing-up-full-screen-ads"
+    },
+    {
+      "package": "com.bikeme.racersm",
+      "name": "Motorcycle Race\u2014Bike Race",
+      "family": "HiddenAds.BiRa",
+      "source": "Malwarebytes, Android/Trojan.HiddenAds.BiRa",
+      "source_url": "https://www.malwarebytes.com/blog/detections/android-trojan-hiddenads-bira"
+    },
+    {
+      "package": "com.veniosg.dir.android",
+      "name": "MobiDash stealth variant",
+      "family": "MobiDash",
+      "source": "Malwarebytes Labs, MobiDash",
+      "source_url": "https://www.malwarebytes.com/blog/news/2018/07/mobile-menace-monday-adware-mobidash-gets-stealthy"
+    },
+    {
+      "package": "com.barcodescannertvc.vnm",
+      "name": "com.barcodescannertvc.vnm",
+      "family": "Zscaler aggressive adware",
+      "source": "Zscaler ThreatLabZ adware report",
+      "source_url": "https://www.zscaler.com/blogs/security-research/nasty-adware-hiding-apps-google-play-store"
+    },
+    {
+      "package": "com.fastchargertie.vnm",
+      "name": "com.fastchargertie.vnm",
+      "family": "Zscaler aggressive adware",
+      "source": "Zscaler ThreatLabZ adware report",
+      "source_url": "https://www.zscaler.com/blogs/security-research/nasty-adware-hiding-apps-google-play-store"
+    },
+    {
+      "package": "com.g8note.screamjump",
+      "name": "com.g8note.screamjump",
+      "family": "Zscaler aggressive adware",
+      "source": "Zscaler ThreatLabZ adware report",
+      "source_url": "https://www.zscaler.com/blogs/security-research/nasty-adware-hiding-apps-google-play-store"
+    },
+    {
+      "package": "com.lichviet.lichvannien.lichamduong",
+      "name": "com.lichviet.lichvannien.lichamduong",
+      "family": "Zscaler aggressive adware",
+      "source": "Zscaler ThreatLabZ adware report",
+      "source_url": "https://www.zscaler.com/blogs/security-research/nasty-adware-hiding-apps-google-play-store"
+    },
+    {
+      "package": "com.photoeditor.cutphoto.pastephotos",
+      "name": "com.photoeditor.cutphoto.pastephotos",
+      "family": "Zscaler aggressive adware",
+      "source": "Zscaler ThreatLabZ adware report",
+      "source_url": "https://www.zscaler.com/blogs/security-research/nasty-adware-hiding-apps-google-play-store"
+    },
+    {
+      "package": "com.qrbarcodescanneranh.vn",
+      "name": "com.qrbarcodescanneranh.vn",
+      "family": "Zscaler aggressive adware",
+      "source": "Zscaler ThreatLabZ adware report",
+      "source_url": "https://www.zscaler.com/blogs/security-research/nasty-adware-hiding-apps-google-play-store"
+    },
+    {
+      "package": "com.qrbarcodescanneroeh.vnm",
+      "name": "com.qrbarcodescanneroeh.vnm",
+      "family": "Zscaler aggressive adware",
+      "source": "Zscaler ThreatLabZ adware report",
+      "source_url": "https://www.zscaler.com/blogs/security-research/nasty-adware-hiding-apps-google-play-store"
+    },
+    {
+      "package": "com.qrbarcodescannertva.vnm",
+      "name": "com.qrbarcodescannertva.vnm",
+      "family": "Zscaler aggressive adware",
+      "source": "Zscaler ThreatLabZ adware report",
+      "source_url": "https://www.zscaler.com/blogs/security-research/nasty-adware-hiding-apps-google-play-store"
+    },
+    {
+      "package": "com.qrcodereader.htr.hcm",
+      "name": "com.qrcodereader.htr.hcm",
+      "family": "Zscaler aggressive adware",
+      "source": "Zscaler ThreatLabZ adware report",
+      "source_url": "https://www.zscaler.com/blogs/security-research/nasty-adware-hiding-apps-google-play-store"
+    },
+    {
+      "package": "com.smartcompassproto.vnm",
+      "name": "com.smartcompassproto.vnm",
+      "family": "Zscaler aggressive adware",
+      "source": "Zscaler ThreatLabZ adware report",
+      "source_url": "https://www.zscaler.com/blogs/security-research/nasty-adware-hiding-apps-google-play-store"
+    },
+    {
+      "package": "com.smartcompasstvc.vnm",
+      "name": "com.smartcompasstvc.vnm",
+      "family": "Zscaler aggressive adware",
+      "source": "Zscaler ThreatLabZ adware report",
+      "source_url": "https://www.zscaler.com/blogs/security-research/nasty-adware-hiding-apps-google-play-store"
+    },
+    {
+      "package": "game.danhbaidoithe.winday",
+      "name": "game.danhbaidoithe.winday",
+      "family": "Zscaler aggressive adware",
+      "source": "Zscaler ThreatLabZ adware report",
+      "source_url": "https://www.zscaler.com/blogs/security-research/nasty-adware-hiding-apps-google-play-store"
+    },
+    {
+      "package": "com.ndk.taskkiller",
+      "name": "com.ndk.taskkiller",
+      "family": "Zscaler aggressive adware",
+      "source": "Zscaler ThreatLabZ adware report",
+      "source_url": "https://www.zscaler.com/blogs/security-research/nasty-adware-hiding-apps-google-play-store"
+    },
+    {
+      "package": "com.qrcodescanner.barcodescanner",
+      "name": "Barcode Scanner",
+      "family": "HiddenAds.AdQR",
+      "source": "Malwarebytes Labs, HiddenAds.AdQR",
+      "source_url": "https://www.malwarebytes.com/blog/news/2021/02/barcode-scanner-app-on-google-play-infects-10-million-users-with-one-update"
+    },
+    {
+      "package": "com.Pou.cheats.coins.money",
+      "name": "Cheats for Pou",
+      "family": "AdDisplay.Cheastom",
+      "source": "ESET, Android/AdDisplay.Cheastom",
+      "source_url": "https://www.eset.com/blog/en/miscellaneous/android-addisplay-using-anti-bouncer-technique/"
+    },
+    {
+      "package": "com.SubWay.cheats.Keys.Coins.Money.Surfers",
+      "name": "Cheats for Subway",
+      "family": "AdDisplay.Cheastom",
+      "source": "ESET, Android/AdDisplay.Cheastom",
+      "source_url": "https://www.eset.com/blog/en/miscellaneous/android-addisplay-using-anti-bouncer-technique/"
+    },
+    {
+      "package": "com.sub.Gold.way.Money.Guid.apk",
+      "name": "Guide For SubWay",
+      "family": "AdDisplay.Cheastom",
+      "source": "ESET, Android/AdDisplay.Cheastom",
+      "source_url": "https://www.eset.com/blog/en/miscellaneous/android-addisplay-using-anti-bouncer-technique/"
+    },
+    {
+      "package": "com.world.hello.myapplication",
+      "name": "Updates for Android",
+      "family": "Hiddad.AJN",
+      "source": "ESET, Trojan.Android/Hiddad.AJN",
+      "source_url": "https://www.eset.com/blog/en/miscellaneous/breaking-news-app-promises-news-brings-ddos-attacks/"
+    },
+    {
+      "package": "com.imagecompress.android",
+      "name": "com.imagecompress.android",
+      "family": "Joker",
+      "source": "Check Point Research, Joker",
+      "source_url": "https://research.checkpoint.com/2020/new-joker-variant-hits-google-play-with-an-old-trick/"
+    },
+    {
+      "package": "com.contact.withme.texts",
+      "name": "com.contact.withme.texts",
+      "family": "Joker",
+      "source": "Check Point Research, Joker",
+      "source_url": "https://research.checkpoint.com/2020/new-joker-variant-hits-google-play-with-an-old-trick/"
+    },
+    {
+      "package": "com.hmvoice.friendsms",
+      "name": "com.hmvoice.friendsms",
+      "family": "Joker",
+      "source": "Check Point Research, Joker",
+      "source_url": "https://research.checkpoint.com/2020/new-joker-variant-hits-google-play-with-an-old-trick/"
+    },
+    {
+      "package": "com.relax.relaxation.androidsms",
+      "name": "com.relax.relaxation.androidsms",
+      "family": "Joker",
+      "source": "Check Point Research, Joker",
+      "source_url": "https://research.checkpoint.com/2020/new-joker-variant-hits-google-play-with-an-old-trick/"
+    },
+    {
+      "package": "com.cheery.message.sendsms",
+      "name": "com.cheery.message.sendsms",
+      "family": "Joker",
+      "source": "Check Point Research, Joker",
+      "source_url": "https://research.checkpoint.com/2020/new-joker-variant-hits-google-play-with-an-old-trick/"
+    },
+    {
+      "package": "com.peason.lovinglovemessage",
+      "name": "com.peason.lovinglovemessage",
+      "family": "Joker",
+      "source": "Check Point Research, Joker",
+      "source_url": "https://research.checkpoint.com/2020/new-joker-variant-hits-google-play-with-an-old-trick/"
+    },
+    {
+      "package": "com.file.recovefiles",
+      "name": "com.file.recovefiles",
+      "family": "Joker",
+      "source": "Check Point Research, Joker",
+      "source_url": "https://research.checkpoint.com/2020/new-joker-variant-hits-google-play-with-an-old-trick/"
+    },
+    {
+      "package": "com.LPlocker.lockapps",
+      "name": "com.LPlocker.lockapps",
+      "family": "Joker",
+      "source": "Check Point Research, Joker",
+      "source_url": "https://research.checkpoint.com/2020/new-joker-variant-hits-google-play-with-an-old-trick/"
+    },
+    {
+      "package": "com.remindme.alram",
+      "name": "com.remindme.alram",
+      "family": "Joker",
+      "source": "Check Point Research, Joker",
+      "source_url": "https://research.checkpoint.com/2020/new-joker-variant-hits-google-play-with-an-old-trick/"
+    },
+    {
+      "package": "com.training.memorygame",
+      "name": "com.training.memorygame",
+      "family": "Joker",
+      "source": "Check Point Research, Joker",
+      "source_url": "https://research.checkpoint.com/2020/new-joker-variant-hits-google-play-with-an-old-trick/"
+    },
+    {
+      "package": "com.good.robo.game.builder.craft.block",
+      "name": "Block Box Master Diamond",
+      "family": "HiddenAds.BJL",
+      "source": "McAfee Labs HiddenAds gaming campaign (IOC table republished by Latest Hacking News)",
+      "source_url": "https://www.mcafee.com/blogs/other-blogs/mcafee-labs/hiddenads-spread-via-android-gaming-apps-on-google-play/"
+    },
+    {
+      "package": "com.craft.world.fairy.fun.everyday.block",
+      "name": "Craft Sword Mini Fun",
+      "family": "HiddenAds.BJL",
+      "source": "McAfee Labs HiddenAds gaming campaign (IOC table republished by Latest Hacking News)",
+      "source_url": "https://www.mcafee.com/blogs/other-blogs/mcafee-labs/hiddenads-spread-via-android-gaming-apps-on-google-play/"
+    },
+    {
+      "package": "com.skyland.pet.realm.block.rain.craft",
+      "name": "Block Box Skyland Sword",
+      "family": "HiddenAds.BJL",
+      "source": "McAfee Labs HiddenAds gaming campaign (IOC table republished by Latest Hacking News)",
+      "source_url": "https://www.mcafee.com/blogs/other-blogs/mcafee-labs/hiddenads-spread-via-android-gaming-apps-on-google-play/"
+    },
+    {
+      "package": "com.skyland.fun.block.game.monster.craft",
+      "name": "Craft Monster Crazy Sword",
+      "family": "HiddenAds.BJL",
+      "source": "McAfee Labs HiddenAds gaming campaign (IOC table republished by Latest Hacking News)",
+      "source_url": "https://www.mcafee.com/blogs/other-blogs/mcafee-labs/hiddenads-spread-via-android-gaming-apps-on-google-play/"
+    },
+    {
+      "package": "com.monster.craft.block.fun.robo.fairy",
+      "name": "Block Pro Forrest Diamond",
+      "family": "HiddenAds.BJL",
+      "source": "McAfee Labs HiddenAds gaming campaign (IOC table republished by Latest Hacking News)",
+      "source_url": "https://www.mcafee.com/blogs/other-blogs/mcafee-labs/hiddenads-spread-via-android-gaming-apps-on-google-play/"
+    },
+    {
+      "package": "com.cliffs.realm.block.craft.rain.vip",
+      "name": "Block Game Skyland Forrest",
+      "family": "HiddenAds.BJL",
+      "source": "McAfee Labs HiddenAds gaming campaign (IOC table republished by Latest Hacking News)",
+      "source_url": "https://www.mcafee.com/blogs/other-blogs/mcafee-labs/hiddenads-spread-via-android-gaming-apps-on-google-play/"
+    },
+    {
+      "package": "com.block.builder.build.clever.craft.boy",
+      "name": "Block Rainbow Sword Dragon",
+      "family": "HiddenAds.BJL",
+      "source": "McAfee Labs HiddenAds gaming campaign (IOC table republished by Latest Hacking News)",
+      "source_url": "https://www.mcafee.com/blogs/other-blogs/mcafee-labs/hiddenads-spread-via-android-gaming-apps-on-google-play/"
+    },
+    {
+      "package": "com.fun.skyland.craft.block.monster.loki",
+      "name": "Craft Rainbow Mini Builder",
+      "family": "HiddenAds.BJL",
+      "source": "McAfee Labs HiddenAds gaming campaign (IOC table republished by Latest Hacking News)",
+      "source_url": "https://www.mcafee.com/blogs/other-blogs/mcafee-labs/hiddenads-spread-via-android-gaming-apps-on-google-play/"
+    },
+    {
+      "package": "com.skyland.craft.caves.game.monster.block",
+      "name": "Block Forrest Tree Crazy",
+      "family": "HiddenAds.BJL",
+      "source": "McAfee Labs HiddenAds gaming campaign (IOC table republished by Latest Hacking News)",
+      "source_url": "https://www.mcafee.com/blogs/other-blogs/mcafee-labs/hiddenads-spread-via-android-gaming-apps-on-google-play/"
+    },
+    {
+      "package": "com.box.block.craft.builder.cliffs.build",
+      "name": "Craft Clever Monster Castle",
+      "family": "HiddenAds.BJL",
+      "source": "McAfee Labs HiddenAds gaming campaign (IOC table republished by Latest Hacking News)",
+      "source_url": "https://www.mcafee.com/blogs/other-blogs/mcafee-labs/hiddenads-spread-via-android-gaming-apps-on-google-play/"
+    },
+    {
+      "package": "com.block.sun.game.box.build.craft",
+      "name": "Block Monster Diamond Dragon",
+      "family": "HiddenAds.BJL",
+      "source": "McAfee Labs HiddenAds gaming campaign (IOC table republished by Latest Hacking News)",
+      "source_url": "https://www.mcafee.com/blogs/other-blogs/mcafee-labs/hiddenads-spread-via-android-gaming-apps-on-google-play/"
+    },
+    {
+      "package": "com.builder.craft.diamond.block.clever.robo",
+      "name": "Craft World Fun Robo",
+      "family": "HiddenAds.BJL",
+      "source": "McAfee Labs HiddenAds gaming campaign (IOC table republished by Latest Hacking News)",
+      "source_url": "https://www.mcafee.com/blogs/other-blogs/mcafee-labs/hiddenads-spread-via-android-gaming-apps-on-google-play/"
+    },
+    {
+      "package": "com.block.master.boy.craft.cliffs.diamond",
+      "name": "Block Pixelart Tree Pro",
+      "family": "HiddenAds.BJL",
+      "source": "McAfee Labs HiddenAds gaming campaign (IOC table republished by Latest Hacking News)",
+      "source_url": "https://www.mcafee.com/blogs/other-blogs/mcafee-labs/hiddenads-spread-via-android-gaming-apps-on-google-play/"
+    },
+    {
+      "package": "com.fun.block.everyday.boy.robo.craft",
+      "name": "Craft Mini Lucky Fun",
+      "family": "HiddenAds.BJL",
+      "source": "McAfee Labs HiddenAds gaming campaign (IOC table republished by Latest Hacking News)",
+      "source_url": "https://www.mcafee.com/blogs/other-blogs/mcafee-labs/hiddenads-spread-via-android-gaming-apps-on-google-play/"
+    },
+    {
+      "package": "com.builder.craft.block.sun.game.mini",
+      "name": "Block Earth Skyland World",
+      "family": "HiddenAds.BJL",
+      "source": "McAfee Labs HiddenAds gaming campaign (IOC table republished by Latest Hacking News)",
+      "source_url": "https://www.mcafee.com/blogs/other-blogs/mcafee-labs/hiddenads-spread-via-android-gaming-apps-on-google-play/"
+    },
+    {
+      "package": "com.dragon.craft.world.pixelart.block.vip",
+      "name": "Block Rainbow Monster Castle",
+      "family": "HiddenAds.BJL",
+      "source": "McAfee Labs HiddenAds gaming campaign (IOC table republished by Latest Hacking News)",
+      "source_url": "https://www.mcafee.com/blogs/other-blogs/mcafee-labs/hiddenads-spread-via-android-gaming-apps-on-google-play/"
+    },
+    {
+      "package": "com.craft.vip.earth.everyday.block.game",
+      "name": "Block Fun Rainbow Builder",
+      "family": "HiddenAds.BJL",
+      "source": "McAfee Labs HiddenAds gaming campaign (IOC table republished by Latest Hacking News)",
+      "source_url": "https://www.mcafee.com/blogs/other-blogs/mcafee-labs/hiddenads-spread-via-android-gaming-apps-on-google-play/"
+    },
+    {
+      "package": "com.block.good.mini.craft.box.best",
+      "name": "Craft Dragon Diamond Robo",
+      "family": "HiddenAds.BJL",
+      "source": "McAfee Labs HiddenAds gaming campaign (IOC table republished by Latest Hacking News)",
+      "source_url": "https://www.mcafee.com/blogs/other-blogs/mcafee-labs/hiddenads-spread-via-android-gaming-apps-on-google-play/"
+    },
+    {
+      "package": "com.lucky.robo.craft.loki.block.good",
+      "name": "Block World Tree Monster",
+      "family": "HiddenAds.BJL",
+      "source": "McAfee Labs HiddenAds gaming campaign (IOC table republished by Latest Hacking News)",
+      "source_url": "https://www.mcafee.com/blogs/other-blogs/mcafee-labs/hiddenads-spread-via-android-gaming-apps-on-google-play/"
+    },
+    {
+      "package": "com.caves.robo.craft.dragon.block.earth",
+      "name": "Block Diamond Boy Pro",
+      "family": "HiddenAds.BJL",
+      "source": "McAfee Labs HiddenAds gaming campaign (IOC table republished by Latest Hacking News)",
+      "source_url": "https://www.mcafee.com/blogs/other-blogs/mcafee-labs/hiddenads-spread-via-android-gaming-apps-on-google-play/"
+    },
+    {
+      "package": "com.tree.world.city.block.craft.crazy",
+      "name": "Block Lucky Master Earth",
+      "family": "HiddenAds.BJL",
+      "source": "McAfee Labs HiddenAds gaming campaign (IOC table republished by Latest Hacking News)",
+      "source_url": "https://www.mcafee.com/blogs/other-blogs/mcafee-labs/hiddenads-spread-via-android-gaming-apps-on-google-play/"
+    },
+    {
+      "package": "com.game.skyland.craft.monster.block.best",
+      "name": "Craft Forrest Mini Fun",
+      "family": "HiddenAds.BJL",
+      "source": "McAfee Labs HiddenAds gaming campaign (IOC table republished by Latest Hacking News)",
+      "source_url": "https://www.mcafee.com/blogs/other-blogs/mcafee-labs/hiddenads-spread-via-android-gaming-apps-on-google-play/"
+    },
+    {
+      "package": "com.everyday.vip.caves.house.block.craft",
+      "name": "Craft Sword City Pro",
+      "family": "HiddenAds.BJL",
+      "source": "McAfee Labs HiddenAds gaming campaign (IOC table republished by Latest Hacking News)",
+      "source_url": "https://www.mcafee.com/blogs/other-blogs/mcafee-labs/hiddenads-spread-via-android-gaming-apps-on-google-play/"
+    },
+    {
+      "package": "com.cell.rain.block.craft.loki.fairy",
+      "name": "Block Loki Monster Builder",
+      "family": "HiddenAds.BJL",
+      "source": "McAfee Labs HiddenAds gaming campaign (IOC table republished by Latest Hacking News)",
+      "source_url": "https://www.mcafee.com/blogs/other-blogs/mcafee-labs/hiddenads-spread-via-android-gaming-apps-on-google-play/"
+    },
+    {
+      "package": "com.block.good.sun.boy.craft.fun",
+      "name": "Block Boy Earth Mini",
+      "family": "HiddenAds.BJL",
+      "source": "McAfee Labs HiddenAds gaming campaign (IOC table republished by Latest Hacking News)",
+      "source_url": "https://www.mcafee.com/blogs/other-blogs/mcafee-labs/hiddenads-spread-via-android-gaming-apps-on-google-play/"
+    },
+    {
+      "package": "com.fairy.builder.sun.skyland.craft.block",
+      "name": "Block Crazy Builder City",
+      "family": "HiddenAds.BJL",
+      "source": "McAfee Labs HiddenAds gaming campaign (IOC table republished by Latest Hacking News)",
+      "source_url": "https://www.mcafee.com/blogs/other-blogs/mcafee-labs/hiddenads-spread-via-android-gaming-apps-on-google-play/"
+    },
+    {
+      "package": "com.monster.house.good.block.earth.craft",
+      "name": "Craft Sword Vip Pixelart",
+      "family": "HiddenAds.BJL",
+      "source": "McAfee Labs HiddenAds gaming campaign (IOC table republished by Latest Hacking News)",
+      "source_url": "https://www.mcafee.com/blogs/other-blogs/mcafee-labs/hiddenads-spread-via-android-gaming-apps-on-google-play/"
+    },
+    {
+      "package": "com.block.best.boy.craft.sword.cell",
+      "name": "Block City Fun Diamond",
+      "family": "HiddenAds.BJL",
+      "source": "McAfee Labs HiddenAds gaming campaign (IOC table republished by Latest Hacking News)",
+      "source_url": "https://www.mcafee.com/blogs/other-blogs/mcafee-labs/hiddenads-spread-via-android-gaming-apps-on-google-play/"
+    },
+    {
+      "package": "com.crazy.clever.city.block.caves.craft",
+      "name": "Craft City Loki Rainbow",
+      "family": "HiddenAds.BJL",
+      "source": "McAfee Labs HiddenAds gaming campaign (IOC table republished by Latest Hacking News)",
+      "source_url": "https://www.mcafee.com/blogs/other-blogs/mcafee-labs/hiddenads-spread-via-android-gaming-apps-on-google-play/"
+    },
+    {
+      "package": "com.cliffs.builder.craft.block.lucky.earth",
+      "name": "Craft Boy Clever Sun",
+      "family": "HiddenAds.BJL",
+      "source": "McAfee Labs HiddenAds gaming campaign (IOC table republished by Latest Hacking News)",
+      "source_url": "https://www.mcafee.com/blogs/other-blogs/mcafee-labs/hiddenads-spread-via-android-gaming-apps-on-google-play/"
+    },
+    {
+      "package": "com.lucky.best.block.game.diamond.craft",
+      "name": "Block City Dragon Sun",
+      "family": "HiddenAds.BJL",
+      "source": "McAfee Labs HiddenAds gaming campaign (IOC table republished by Latest Hacking News)",
+      "source_url": "https://www.mcafee.com/blogs/other-blogs/mcafee-labs/hiddenads-spread-via-android-gaming-apps-on-google-play/"
+    },
+    {
+      "package": "com.build.craft.boy.loki.master.block",
+      "name": "Craft Loki Forrest Monster",
+      "family": "HiddenAds.BJL",
+      "source": "McAfee Labs HiddenAds gaming campaign (IOC table republished by Latest Hacking News)",
+      "source_url": "https://www.mcafee.com/blogs/other-blogs/mcafee-labs/hiddenads-spread-via-android-gaming-apps-on-google-play/"
+    },
+    {
+      "package": "com.build.lokicrafts.master.forest",
+      "name": "Lokicraft: Forrest Survival 3D",
+      "family": "HiddenAds.BJL",
+      "source": "McAfee Labs HiddenAds gaming campaign (IOC table republished by Latest Hacking News)",
+      "source_url": "https://www.mcafee.com/blogs/other-blogs/mcafee-labs/hiddenads-spread-via-android-gaming-apps-on-google-play/"
+    },
+    {
+      "package": "com.sun.realm.craft.lucky.dragon.block",
+      "name": "Craft Castle Sun Rain",
+      "family": "HiddenAds.BJL",
+      "source": "McAfee Labs HiddenAds gaming campaign (IOC table republished by Latest Hacking News)",
+      "source_url": "https://www.mcafee.com/blogs/other-blogs/mcafee-labs/hiddenads-spread-via-android-gaming-apps-on-google-play/"
+    },
+    {
+      "package": "com.block.craft.vip.sun.game.box",
+      "name": "Craft Game Earth World",
+      "family": "HiddenAds.BJL",
+      "source": "McAfee Labs HiddenAds gaming campaign (IOC table republished by Latest Hacking News)",
+      "source_url": "https://www.mcafee.com/blogs/other-blogs/mcafee-labs/hiddenads-spread-via-android-gaming-apps-on-google-play/"
+    },
+    {
+      "package": "com.rain.crazy.lucky.pro.block.craft",
+      "name": "Craft Lucky Castle Builder",
+      "family": "HiddenAds.BJL",
+      "source": "McAfee Labs HiddenAds gaming campaign (IOC table republished by Latest Hacking News)",
+      "source_url": "https://www.mcafee.com/blogs/other-blogs/mcafee-labs/hiddenads-spread-via-android-gaming-apps-on-google-play/"
+    },
+    {
+      "package": "com.JavaKidz.attacksnake",
+      "name": "Craftsman: Building City 2022",
+      "family": "HiddenAds.BJL",
+      "source": "McAfee Labs HiddenAds gaming campaign (IOC table republished by Latest Hacking News)",
+      "source_url": "https://www.mcafee.com/blogs/other-blogs/mcafee-labs/hiddenads-spread-via-android-gaming-apps-on-google-play/"
+    },
+    {
+      "package": "com.skyland.house.block.craft.crazy.vip",
+      "name": "Craft Rainbow Pro Rain",
+      "family": "HiddenAds.BJL",
+      "source": "McAfee Labs HiddenAds gaming campaign (IOC table republished by Latest Hacking News)",
+      "source_url": "https://www.mcafee.com/blogs/other-blogs/mcafee-labs/hiddenads-spread-via-android-gaming-apps-on-google-play/"
+    }
+  ],
+  "patterns": [
+    {
+      "prefix": "com.cootek.beita.",
+      "name": "BeiTa plugin family",
+      "family": "BeiTaAd",
+      "source": "Lookout Threat Intel, BeiTaAd",
+      "source_url": "https://www.lookout.com/threat-intelligence/article/beitaplugin-adware"
+    },
+    {
+      "prefix": "com.mobutils.android.beita.",
+      "name": "BeiTa plugin family",
+      "family": "BeiTaAd",
+      "source": "Lookout Threat Intel, BeiTaAd",
+      "source_url": "https://www.lookout.com/threat-intelligence/article/beitaplugin-adware"
+    }
+  ]
+}
