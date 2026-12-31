@@ -135,7 +135,8 @@ class MainWindow(QMainWindow):
 
         self.setWindowTitle(f"{APP_NAME} {VERSION}")
         self.resize(1180, 760)
-        self.setMinimumSize(980, 640)
+        self.setMinimumSize(760, 480)
+        self._update_started = False
 
         root = QWidget()
         self.setCentralWidget(root)
@@ -334,7 +335,8 @@ class MainWindow(QMainWindow):
             self.lists.refresh_from_github()
         except Exception as exc:  # noqa: BLE001
             logging.info("List refresh skipped: %s", exc)
-        self._check_updates(silent=True)
+        if self._check_updates(silent=True):
+            return
         if self.demo:
             self._show_demo()
             return
@@ -346,6 +348,9 @@ class MainWindow(QMainWindow):
                 self.start_scan()
         else:
             self.stack.setCurrentWidget(self.checklist_page)
+            if not self.devices:
+                self.device_status.setText("No phone connected. Connect a phone with a data USB cable when you are ready.")
+                self.statusBar().showMessage("No phone connected")
 
     def _update_brand_notes(self, brand: str) -> None:
         notes = BRAND_PATHS.get(brand, [])
@@ -360,14 +365,14 @@ class MainWindow(QMainWindow):
             return
         try:
             self.devices = list_devices(self.adb)
-        except AdbError as exc:
-            self.device_status.setText(str(exc))
+        except Exception as exc:  # noqa: BLE001 - a missing phone or ADB problem must not crash the window
+            self.device_status.setText(f"No phone connected. {exc}")
             self.devices = []
         current = self.selected_serial()
         self.device_combo.blockSignals(True)
         self.device_combo.clear()
         if not self.devices:
-            self.device_combo.addItem("No phone detected", "")
+            self.device_combo.addItem("No phone connected", "")
         for device in self.devices:
             label = f"{device.serial}  [{device.state}]"
             if device.model:
@@ -419,28 +424,34 @@ class MainWindow(QMainWindow):
         if chosen and chosen.state == "device" and self.stack.currentWidget() is self.results_page:
             self.start_scan()
 
-    def _check_updates(self, silent: bool) -> None:
-        info = check_for_update()
+    def _check_updates(self, silent: bool) -> bool:
+        """Install a newer version automatically and reopen. Returns True when an update restart started."""
+        if self._update_started or "--updated" in __import__("sys").argv:
+            return False
+        try:
+            info = check_for_update()
+        except Exception as exc:  # noqa: BLE001
+            logging.info("Update check skipped: %s", exc)
+            return False
         if not info.newer:
             if not silent:
                 QMessageBox.information(self, "Updates", f"This program is up to date (version {VERSION}).")
-            return
-        answer = QMessageBox.question(
-            self,
-            "Update available",
-            f"Version {info.latest} is available (you have {info.current}). Download and restart now?",
-        )
-        if answer != QMessageBox.Yes:
-            return
+            return False
+        self.statusBar().showMessage(f"Installing version {info.latest} from the online update server...")
         try:
             apply_windows_update(info.download_url)
-            self.close()
         except Exception as exc:  # noqa: BLE001
-            QMessageBox.warning(
-                self,
-                "Update",
-                f"Could not apply the update automatically: {exc}\n{info.html_url}",
-            )
+            logging.warning("Automatic update failed: %s", exc)
+            if not silent:
+                QMessageBox.warning(
+                    self,
+                    "Update",
+                    "The update could not be installed automatically. The program will keep using this version.",
+                )
+            return False
+        self._update_started = True
+        self.close()
+        return True
 
     def start_scan(self) -> None:
         if self.demo:
@@ -623,13 +634,21 @@ class MainWindow(QMainWindow):
 
     def save_session_report(self) -> None:
         report = build_session(self.scan, self.removals)
-        html_path, text_path = save_report(report)
+        try:
+            html_path, text_path = save_report(report)
+        except OSError as exc:
+            logging.warning("Report could not be saved: %s", exc)
+            QMessageBox.warning(self, "Report not saved", f"The report could not be saved.\n\n{exc}")
+            return
         QMessageBox.information(
             self,
             "Report saved",
             f"HTML report:\n{html_path}\n\nText report:\n{text_path}",
         )
-        QDesktopServices.openUrl(QUrl.fromLocalFile(str(html_path)))
+        try:
+            QDesktopServices.openUrl(QUrl.fromLocalFile(str(html_path)))
+        except Exception:  # noqa: BLE001
+            pass
 
     def end_session(self) -> None:
         box = QMessageBox(self)
@@ -672,9 +691,14 @@ class MainWindow(QMainWindow):
         QMessageBox.information(
             self,
             "PDF guide",
-            "The PDF guide was not found next to the program. Download it from the GitHub release.",
+            "The PDF guide was not found next to the program. Open the Android Adware Scanner Guide from the Toolkit.",
         )
 
     def closeEvent(self, event) -> None:  # noqa: N802
         self.poll_timer.stop()
+        if not self.demo:
+            try:
+                self.adb.kill_server()
+            except Exception:  # noqa: BLE001
+                pass
         super().closeEvent(event)

@@ -48,7 +48,7 @@ def enrich_device(adb: AdbClient, device: DeviceInfo) -> DeviceInfo:
 def connection_message(devices: list[DeviceInfo]) -> str:
     if not devices:
         return (
-            "No phone detected. Connect a data-capable USB cable, unlock the phone, "
+            "No phone connected. Connect a data-capable USB cable, unlock the phone, "
             "turn on USB debugging, and set USB mode to File transfer if needed."
         )
     if len(devices) == 1:

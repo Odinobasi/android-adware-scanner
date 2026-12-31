@@ -181,9 +181,9 @@ You can also let the program disconnect ADB from the PC.
 
 ## Refresh and updates
 
-**Refresh** downloads the latest known-adware list from GitHub and checks for a newer program release. If a newer `v*` release exists, the portable exe can download, replace itself, and relaunch.
+**Refresh** downloads the latest known-adware list from the online update server and checks for a newer program release. If a newer release exists, the program downloads it, replaces itself, and reopens automatically.
 
-If GitHub cannot be reached, the program uses the bundled list.
+If the online update server cannot be reached, the program uses the bundled list.
 
 ## Troubleshooting
 

@@ -95,36 +95,86 @@ def check_adb() -> CheckItem:
     return CheckItem("adb", "Bundled ADB", True, version.splitlines()[0] if version else str(path))
 
 
+def _decode_console(raw: bytes) -> str:
+    if not raw:
+        return ""
+    if raw.startswith((b"\xff\xfe", b"\xfe\xff")) or raw[:200].count(b"\x00") > 20:
+        try:
+            return raw.decode("utf-16", "replace")
+        except UnicodeError:
+            pass
+    for encoding in ("utf-8", "mbcs" if os.name == "nt" else "latin-1", "latin-1"):
+        try:
+            return raw.decode(encoding)
+        except (UnicodeError, LookupError):
+            continue
+    return raw.decode("latin-1", "replace")
+
+
 def _driver_store_text() -> str:
+    """Third-party drivers in the Windows driver store, as text (handles UTF-16 pnputil output)."""
     if os.name != "nt":
         return ""
+    chunks: list[str] = []
     try:
-        result = _run(["pnputil", "/enum-drivers"], timeout=40)
-        return ((result.stdout or "") + "\n" + (result.stderr or "")).lower()
+        result = subprocess.run(
+            ["pnputil", "/enum-drivers"],
+            capture_output=True,
+            timeout=40,
+            creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
+        )
+        chunks.append(_decode_console(result.stdout or b""))
+        chunks.append(_decode_console(result.stderr or b""))
     except (OSError, subprocess.TimeoutExpired):
-        return ""
+        pass
+    # Also list the driver store folders (named like ssudbus.inf_amd64_<hash>).
+    try:
+        repo = Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32" / "DriverStore" / "FileRepository"
+        if repo.is_dir():
+            chunks.extend(child.name for child in repo.iterdir())
+    except OSError:
+        pass
+    return "\n".join(chunks).lower()
 
 
-def _windows_driver_present(needles: list[str]) -> bool:
-    text = _driver_store_text()
-    if not text:
-        return False
-    return any(needle.lower() in text for needle in needles)
+def _driver_store_has(patterns: list[str], text: str | None = None) -> bool:
+    import re
+
+    haystack = _driver_store_text() if text is None else text.lower()
+    return any(re.search(pattern, haystack) for pattern in patterns)
+
+
+# Original INF names, as listed by pnputil ("Original Name:") and as DriverStore folder prefixes.
+SAMSUNG_DRIVER_PATTERNS = [
+    r"\bssud[a-z0-9_]*\.inf",
+    r"\bss_conn_usb_driver2?\.inf",
+    r"\bssad(bus|adb2?|sdm2|mdm2)\.inf",
+    r"\bss_mobile_usb_[a-z]+\.inf",
+]
+GOOGLE_DRIVER_PATTERNS = [
+    r"\bandroid_winusb\.inf",
+    r"\bandroid_winusb\.inf_",
+]
+MOTOROLA_DRIVER_PATTERNS = [
+    r"\bmotoandroid2?\.inf",
+    r"\bmotodrv\.inf",
+    r"\bmotccgp\.inf",
+    r"\bmotusbdevice\.inf",
+    r"\bmotusbser\.inf",
+    r"\bmotousbnet\.inf",
+    r"\bmotport\.inf",
+    r"\bmotmodem\.inf",
+]
 
 
 def check_google_driver() -> CheckItem:
     if os.name != "nt":
         return CheckItem("google_driver", "Google USB Driver", True, "USB drivers are only required on Windows.")
-    ok = _windows_driver_present(["android_winusb.inf", "google, inc", "android composite adb interface", "winusb"])
-    # winusb alone is too broad; require a Google/Android marker when possible.
-    text = _driver_store_text()
-    ok = ("android_winusb" in text) or ("google, inc" in text and "android" in text) or (
-        "android composite adb interface" in text
-    )
+    ok = _driver_store_has(GOOGLE_DRIVER_PATTERNS)
     detail = (
         "Google USB Driver is present in the Windows driver store."
         if ok
-        else "Google USB Driver is not installed. Pixel and many generic ADB devices need it."
+        else "Google USB Driver is not installed. Pixel phones and the generic ADB interface need it."
     )
     return CheckItem("google_driver", "Google USB Driver (Pixel / generic ADB)", ok, detail, installable=True)
 
@@ -132,23 +182,21 @@ def check_google_driver() -> CheckItem:
 def check_samsung_driver() -> CheckItem:
     if os.name != "nt":
         return CheckItem("samsung_driver", "Samsung Android USB Driver", True, "USB drivers are only required on Windows.")
-    text = _driver_store_text()
-    ok = "samsung" in text and ("android" in text or "usb driver" in text or "ssud" in text)
+    ok = _driver_store_has(SAMSUNG_DRIVER_PATTERNS)
     detail = (
-        "Samsung Android USB Driver appears to be installed."
+        "Samsung Android USB Driver is present in the Windows driver store."
         if ok
         else "Samsung Android USB Driver is not installed. Galaxy phones usually need it for ADB."
     )
-    return CheckItem("samsung_driver", "Samsung Android USB Driver", ok, detail, installable=True)
+    return CheckItem("samsung_driver", "Samsung Android USB Driver (Galaxy)", ok, detail, installable=True)
 
 
 def check_motorola_driver() -> CheckItem:
     if os.name != "nt":
         return CheckItem("motorola_driver", "Motorola USB Driver", True, "USB drivers are only required on Windows.")
-    text = _driver_store_text()
-    ok = "motorola" in text
+    ok = _driver_store_has(MOTOROLA_DRIVER_PATTERNS)
     detail = (
-        "Motorola USB driver appears to be installed."
+        "Motorola USB driver is present in the Windows driver store."
         if ok
         else "Motorola USB driver is not installed. Needed for many Motorola phones on Windows."
     )

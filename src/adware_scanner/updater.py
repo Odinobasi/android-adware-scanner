@@ -134,7 +134,7 @@ def apply_windows_update(download_url: str) -> str:
                 "  goto retry",
                 ")",
                 "move /y \"%NEWFILE%\" \"%TARGET%\" >nul",
-                "start \"\" \"%TARGET%\"",
+                "start \"\" \"%TARGET%\" --updated\"",
                 "del /f /q \"%~f0\" >nul 2>&1",
                 "",
             ]

@@ -10,6 +10,7 @@ from PySide6.QtWidgets import (
     QListWidget,
     QListWidgetItem,
     QMessageBox,
+    QProgressBar,
     QPushButton,
     QVBoxLayout,
 )
@@ -62,6 +63,12 @@ class PrerequisiteDialog(QDialog):
         self.status = QLabel("")
         self.status.setWordWrap(True)
         layout.addWidget(self.status)
+        self.progress = QProgressBar()
+        self.progress.setRange(0, 1)
+        self.progress.setValue(0)
+        self.progress.setTextVisible(False)
+        self.progress.setFixedHeight(12)
+        layout.addWidget(self.progress)
 
         buttons = QHBoxLayout()
         self.install_btn = QPushButton("Download and install missing drivers")
@@ -94,6 +101,8 @@ class PrerequisiteDialog(QDialog):
                 row.setForeground(Qt.darkRed)
             self.list.addItem(row)
         missing = self.report.missing_drivers
+        self.progress.setRange(0, 1)
+        self.progress.setValue(1 if not missing and self.report.adb_ok else 0)
         self.install_btn.setEnabled(bool(missing) and self.report.adb_ok)
         if not self.report.adb_ok:
             self.status.setText("Bundled ADB is missing or will not start. Re-download the portable program.")
@@ -116,6 +125,8 @@ class PrerequisiteDialog(QDialog):
         self.install_btn.setEnabled(False)
         self.skip_btn.setEnabled(False)
         self.continue_btn.setEnabled(False)
+        self.progress.setRange(0, 0)
+        self.status.setText("Downloading and installing the missing drivers...")
         self.worker = InstallWorker(self.report)
         self.worker.progress.connect(self.status.setText)
         self.worker.finished_ok.connect(self._install_done)
@@ -124,6 +135,8 @@ class PrerequisiteDialog(QDialog):
 
     def _install_done(self, messages: list) -> None:
         self.installed = True
+        self.progress.setRange(0, 1)
+        self.progress.setValue(1)
         QMessageBox.information(
             self,
             "Drivers installed",
@@ -132,6 +145,8 @@ class PrerequisiteDialog(QDialog):
         self.accept()
 
     def _install_failed(self, message: str) -> None:
+        self.progress.setRange(0, 1)
+        self.progress.setValue(0)
         QMessageBox.warning(self, "Driver install failed", message)
         self.skip_btn.setEnabled(True)
         self.refresh()

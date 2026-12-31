@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import argparse
+import atexit
 import logging
 import os
 import sys
+import traceback
 from pathlib import Path
 
 # Allow `python -m adware_scanner` from the repo without installing the package.
@@ -24,7 +26,68 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--skip-prereq", action="store_true", help="Skip the launch-time driver check")
     parser.add_argument("--version", action="store_true", help="Print version and exit")
     parser.add_argument("--check-prereqs", action="store_true", help="Print prerequisite status and exit")
+    parser.add_argument("--report-dir", default="", help="Folder where scan reports are saved")
+    parser.add_argument("--user-desktop", default="", help="Desktop folder of the signed-in user")
+    parser.add_argument("--updated", action="store_true", help=argparse.SUPPRESS)
     return parser.parse_args(argv)
+
+
+def stop_adb_server() -> None:
+    """Stop the ADB server started from the bundled tools so it cannot keep the temporary program folder locked."""
+    try:
+        import subprocess
+
+        from adware_scanner.paths import adb_executable, platform_tools_dir
+
+        adb = adb_executable()
+        if not adb.is_absolute() or not adb.exists():
+            return
+        subprocess.run(
+            [str(adb), "kill-server"],
+            capture_output=True,
+            timeout=10,
+            cwd=str(platform_tools_dir()) if platform_tools_dir().exists() else None,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0) if os.name == "nt" else 0,
+        )
+    except Exception:  # noqa: BLE001
+        pass
+    if os.name == "nt":
+        # A server left over from this program's own extracted copy keeps the folder locked.
+        try:
+            import subprocess
+
+            bundle = getattr(sys, "_MEIPASS", "")
+            if bundle:
+                script = (
+                    "Get-CimInstance Win32_Process -Filter \"Name='adb.exe'\" | Where-Object { $_.ExecutablePath -and "
+                    "$_.ExecutablePath.StartsWith($env:AAS_BUNDLE, [StringComparison]::OrdinalIgnoreCase) } | "
+                    "ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }"
+                )
+                env = os.environ.copy()
+                env["AAS_BUNDLE"] = str(bundle)
+                subprocess.run(
+                    ["powershell", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", script],
+                    capture_output=True,
+                    timeout=15,
+                    env=env,
+                    creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+                )
+        except Exception:  # noqa: BLE001
+            pass
+
+
+def _show_error(message: str) -> None:
+    try:
+        from PySide6.QtWidgets import QApplication, QMessageBox
+
+        app = QApplication.instance() or QApplication(sys.argv)
+        QMessageBox.warning(None, "Android Adware Scanner", message)
+        del app
+    except Exception:  # noqa: BLE001
+        try:
+            print(message)
+        except Exception:  # noqa: BLE001
+            pass
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -36,9 +99,17 @@ def main(argv: list[str] | None = None) -> int:
         pass
 
     from adware_scanner.logging_setup import setup_logging
+    from adware_scanner.paths import set_report_dir
     from adware_scanner.version import VERSION
 
+    if args.user_desktop:
+        os.environ["GS_USER_DESKTOP"] = args.user_desktop
+    if args.report_dir:
+        set_report_dir(args.report_dir)
+
     setup_logging(launched_from_toolkit=args.launched_from_toolkit)
+    logging.info("Version %s", VERSION)
+    atexit.register(stop_adb_server)
     if args.version:
         print(VERSION)
         return 0
@@ -52,7 +123,7 @@ def main(argv: list[str] | None = None) -> int:
 
     from PySide6.QtWidgets import QApplication, QMessageBox
 
-    from adware_scanner.gui.main_window import MainWindow
+    from adware_scanner.gui.main_window import MainWindow, fit_to_work_area
     from adware_scanner.gui.prereq_dialog import PrerequisiteDialog
     from adware_scanner.gui.styles import APP_STYLESHEET
     from adware_scanner.prerequisites import relaunch_self, run_prerequisite_check
@@ -60,12 +131,14 @@ def main(argv: list[str] | None = None) -> int:
     app = QApplication(sys.argv)
     app.setApplicationName("Android Adware Scanner")
     app.setStyleSheet(APP_STYLESHEET)
+    app.aboutToQuit.connect(stop_adb_server)
 
     if not args.skip_prereq and not args.demo:
         report = run_prerequisite_check()
         needs_dialog = (not report.adb_ok) or bool(report.missing_drivers)
         if needs_dialog:
             dialog = PrerequisiteDialog(allow_skip=True)
+            fit_to_work_area(dialog)
             dialog.exec()
             if dialog.installed:
                 relaunch_self(
@@ -77,10 +150,35 @@ def main(argv: list[str] | None = None) -> int:
                 return 2
 
     window = MainWindow(demo=args.demo, launched_from_toolkit=args.launched_from_toolkit)
+    fit_to_work_area(window)
     window.show()
     logging.info("Main window shown")
     return app.exec()
 
 
+def run(argv: list[str] | None = None) -> int:
+    try:
+        return main(argv)
+    except SystemExit:
+        raise
+    except Exception as exc:  # noqa: BLE001 - show a friendly message instead of a crash dialog
+        detail = "".join(traceback.format_exception(exc))
+        try:
+            logging.error("Unhandled error:\n%s", detail)
+            log_hint = ""
+            from adware_scanner.paths import log_file
+
+            log_hint = f"\n\nDetails were saved to:\n{log_file()}"
+        except Exception:  # noqa: BLE001
+            log_hint = ""
+        _show_error(
+            "The Android Adware Scanner ran into a problem and had to stop.\n\n"
+            f"{exc}{log_hint}\n\nNothing on the phone was changed."
+        )
+        return 1
+    finally:
+        stop_adb_server()
+
+
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(run())

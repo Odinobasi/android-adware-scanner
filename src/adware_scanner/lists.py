@@ -60,7 +60,7 @@ class PackageLists:
                 json.dumps(payload, indent=2), encoding="utf-8"
             )
             self._apply_bad(payload, source="github")
-            messages.append("Known-adware list updated from GitHub.")
+            messages.append("Known-adware list updated from the online update server.")
         except (urllib.error.URLError, TimeoutError, ValueError, json.JSONDecodeError, OSError) as exc:
             ok = False
             messages.append(f"Could not refresh adware list ({exc}). Using {self.bad_source} copy.")
@@ -71,7 +71,7 @@ class PackageLists:
                 json.dumps(payload, indent=2), encoding="utf-8"
             )
             self._apply_whitelist(payload, source="github")
-            messages.append("Whitelist updated from GitHub.")
+            messages.append("Whitelist updated from the online update server.")
         except (urllib.error.URLError, TimeoutError, ValueError, json.JSONDecodeError, OSError) as exc:
             messages.append(f"Could not refresh whitelist ({exc}). Using {self.whitelist_source} copy.")
         return ok, " ".join(messages)
